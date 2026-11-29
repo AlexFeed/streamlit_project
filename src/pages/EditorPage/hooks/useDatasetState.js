@@ -7,6 +7,7 @@ import {
     deleteSqlConnection,
     getDatasetPreview,
     inspectExcelSheets,
+    previewSqlTable as fetchSqlTablePreview,
     uploadDataset,
 } from "../../../api/datasetsApi.js";
 import {DATASET_DRAFT_STORAGE_KEY} from "../../../shared/constants/storageKeys.js";
@@ -162,8 +163,19 @@ export const useDatasetState = ({ useDraftStorage = true }) => {
             return await createSqlConnection(payload);
         } catch (error) {
             console.error('Could not connect SQL source:', error);
-            toast.error(error.message || t('editor.sqlConnectionFailure'));
-            return null;
+            throw error;
+        } finally {
+            setIsDatasetUploading(false);
+        }
+    };
+
+    const previewSqlTable = async (connectionId, selection) => {
+        try {
+            setIsDatasetUploading(true);
+            return await fetchSqlTablePreview(connectionId, selection);
+        } catch (error) {
+            console.error('Could not preview SQL table:', error);
+            throw error;
         } finally {
             setIsDatasetUploading(false);
         }
@@ -178,8 +190,7 @@ export const useDatasetState = ({ useDraftStorage = true }) => {
             return datasetInfo;
         } catch (error) {
             console.error('Could not add SQL table:', error);
-            toast.error(error.message || t('editor.sqlTableFailure'));
-            return null;
+            throw error;
         } finally {
             setIsDatasetUploading(false);
         }
@@ -229,6 +240,7 @@ export const useDatasetState = ({ useDraftStorage = true }) => {
 
         uploadNewDataset,
         connectSql,
+        previewSqlTable,
         addSqlDataset,
         discardSqlConnection,
         removeDataset,

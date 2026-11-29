@@ -127,6 +127,15 @@ test('editor connects a SQLite source and adds a selected table', async ({ page 
       },
     });
   });
+  await page.route('**/datasets/sql/connections/connection-1/preview', async (route) => {
+    await route.fulfill({
+      json: {
+        fields: ['region', 'sales'],
+        rows: [{ region: 'North', sales: 10 }],
+        returnedRows: 1,
+      },
+    });
+  });
   await page.route('**/datasets/dataset-1/preview**', async (route) => {
     await route.fulfill({
       json: {
@@ -149,10 +158,48 @@ test('editor connects a SQLite source and adds a selected table', async ({ page 
     mimeType: 'application/octet-stream',
     buffer: Buffer.from('sqlite'),
   });
-  await modal.getByRole('button', { name: 'Подключить SQL' }).click();
+  await modal.getByRole('button', { name: 'Проверить подключение' }).click();
   await modal.getByLabel('Таблица').selectOption({ label: 'sales' });
+  await modal.getByRole('button', { name: 'Проверить таблицу' }).click();
+  await expect(modal.getByText('North')).toBeVisible();
   await modal.getByRole('button', { name: 'Добавить таблицу' }).click();
 
   await expect(page.locator('.editor-dataset-badge')).toContainText('sales');
   await expect(modal).toBeHidden();
+});
+
+test('editor explains SQL table permission errors and keeps the selected table', async ({ page }) => {
+  await page.route('**/datasets/sql/connections', async (route) => {
+    await route.fulfill({
+      json: {
+        connectionId: 'connection-1',
+        name: 'Local SQLite',
+        dialect: 'sqlite',
+        tables: [{ schema: '', name: 'sales' }],
+      },
+    });
+  });
+  await page.route('**/datasets/sql/connections/connection-1/preview', async (route) => {
+    await route.fulfill({
+      status: 400,
+      json: { detail: { code: 'sql_permission_denied' } },
+    });
+  });
+
+  await page.getByRole('button', { name: 'Подключить SQL' }).click();
+  const modal = page.getByRole('dialog');
+  await modal.getByLabel('Тип базы данных').selectOption('sqlite');
+  await modal.getByLabel('Название подключения').fill('Local SQLite');
+  await modal.locator('input[type="file"]').setInputFiles({
+    name: 'sales.sqlite',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from('sqlite'),
+  });
+  await modal.getByRole('button', { name: 'Проверить подключение' }).click();
+  await modal.getByLabel('Таблица').selectOption({ label: 'sales' });
+  await modal.getByRole('button', { name: 'Проверить таблицу' }).click();
+
+  await expect(modal.getByRole('alert')).toContainText('Нет прав на чтение этой таблицы');
+  await expect(modal.getByLabel('Таблица').locator('option:checked')).toHaveText('sales');
+  await modal.getByText('Отмена', { exact: true }).click();
 });

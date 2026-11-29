@@ -137,6 +137,17 @@ export const inspectExcelSheets = async (file) => {
     return response.json();
 };
 
+const throwSqlApiError = async (response, fallbackMessage) => {
+    const error = await response.json().catch(() => null);
+    const detail = error?.detail;
+    if (detail && typeof detail === 'object') {
+        const apiError = new Error(fallbackMessage);
+        apiError.code = detail.code;
+        throw apiError;
+    }
+    throw new Error(detail || fallbackMessage);
+};
+
 export const createSqlConnection = async (payload) => {
     const formData = new FormData();
     Object.entries(payload).forEach(([key, value]) => {
@@ -150,8 +161,22 @@ export const createSqlConnection = async (payload) => {
         body: formData,
     });
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'SQL connection failed');
+        await throwSqlApiError(response, 'SQL connection failed');
+    }
+    return response.json();
+};
+
+export const previewSqlTable = async (connectionId, selection) => {
+    const response = await authFetch(
+        `/datasets/sql/connections/${connectionId}/preview`,
+        {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(selection),
+        }
+    );
+    if (!response.ok) {
+        await throwSqlApiError(response, 'SQL table preview failed');
     }
     return response.json();
 };
@@ -166,8 +191,7 @@ export const createSqlDataset = async (connectionId, selection) => {
         }
     );
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'SQL table could not be added');
+        await throwSqlApiError(response, 'SQL table could not be added');
     }
     return response.json();
 };

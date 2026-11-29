@@ -71,6 +71,7 @@ const EditorPage = () => {
         isDatasetPreviewLoading,
         uploadNewDataset,
         connectSql,
+        previewSqlTable,
         addSqlDataset,
         discardSqlConnection,
         removeDataset,
@@ -469,6 +470,7 @@ const EditorPage = () => {
                         isBusy={isDatasetUploading}
                         onClose={() => setIsConnectSqlModalOpen(false)}
                         onConnect={connectSql}
+                        onPreviewTable={previewSqlTable}
                         onAddDataset={addSqlDataset}
                         onDiscardConnection={discardSqlConnection}
                     />
