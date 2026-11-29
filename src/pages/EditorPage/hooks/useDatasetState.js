@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
+    createSqlConnection,
+    createSqlDataset,
     deleteDataset,
+    deleteSqlConnection,
     getDatasetPreview,
     inspectExcelSheets,
     uploadDataset,
@@ -153,6 +156,45 @@ export const useDatasetState = ({ useDraftStorage = true }) => {
         }
     };
 
+    const connectSql = async (payload) => {
+        try {
+            setIsDatasetUploading(true);
+            return await createSqlConnection(payload);
+        } catch (error) {
+            console.error('Could not connect SQL source:', error);
+            toast.error(error.message || t('editor.sqlConnectionFailure'));
+            return null;
+        } finally {
+            setIsDatasetUploading(false);
+        }
+    };
+
+    const addSqlDataset = async (connectionId, selection) => {
+        try {
+            setIsDatasetUploading(true);
+            const datasetInfo = await createSqlDataset(connectionId, selection);
+            setDatasets((prev) => [...prev, datasetInfo]);
+            toast.success(t('editor.datasetUploadSuccess', { name: datasetInfo.name }));
+            return datasetInfo;
+        } catch (error) {
+            console.error('Could not add SQL table:', error);
+            toast.error(error.message || t('editor.sqlTableFailure'));
+            return null;
+        } finally {
+            setIsDatasetUploading(false);
+        }
+    };
+
+    const discardSqlConnection = async (connectionId) => {
+        if (!connectionId) return;
+        try {
+            await deleteSqlConnection(connectionId);
+        } catch (error) {
+            console.error('Could not remove unused SQL connection:', error);
+            toast.error(error.message || t('editor.sqlConnectionCleanupFailure'));
+        }
+    };
+
     const removeDataset = async (datasetId) => {
         if (!datasetId) return;
         try {
@@ -186,6 +228,9 @@ export const useDatasetState = ({ useDraftStorage = true }) => {
         isDatasetPreviewLoading,
 
         uploadNewDataset,
+        connectSql,
+        addSqlDataset,
+        discardSqlConnection,
         removeDataset,
         inspectSheets,
     };

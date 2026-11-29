@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { Buffer } from 'node:buffer';
 
 const setEditorStorage = async (page, theme = 'light') => {
   await page.addInitScript(({ initialTheme }) => {
@@ -102,4 +103,56 @@ test('editor remains usable on a narrow mobile viewport', async ({ page }) => {
   await expect(page.locator('.editor-palette')).toBeHidden();
   await expect(page.locator('.dashboard-canvas')).toBeVisible();
   await expect(page.locator('.editor-header')).toBeVisible();
+});
+
+test('editor connects a SQLite source and adds a selected table', async ({ page }) => {
+  await page.route('**/datasets/sql/connections', async (route) => {
+    await route.fulfill({
+      json: {
+        connectionId: 'connection-1',
+        name: 'Local SQLite',
+        dialect: 'sqlite',
+        tables: [{ schema: '', name: 'sales' }],
+      },
+    });
+  });
+  await page.route('**/datasets/sql/connections/connection-1/datasets', async (route) => {
+    await route.fulfill({
+      json: {
+        datasetId: 'dataset-1',
+        name: 'sales',
+        format: 'sql',
+        fields: ['region', 'sales'],
+        fieldTypes: { region: 'string', sales: 'number' },
+      },
+    });
+  });
+  await page.route('**/datasets/dataset-1/preview**', async (route) => {
+    await route.fulfill({
+      json: {
+        datasetId: 'dataset-1',
+        fields: ['region', 'sales'],
+        fieldTypes: { region: 'string', sales: 'number' },
+        rows: [{ region: 'North', sales: 10 }],
+        returnedRows: 1,
+        limit: 1000,
+      },
+    });
+  });
+
+  await page.getByRole('button', { name: 'Подключить SQL' }).click();
+  const modal = page.getByRole('dialog');
+  await modal.getByLabel('Тип базы данных').selectOption('sqlite');
+  await modal.getByLabel('Название подключения').fill('Local SQLite');
+  await modal.locator('input[type="file"]').setInputFiles({
+    name: 'sales.sqlite',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from('sqlite'),
+  });
+  await modal.getByRole('button', { name: 'Подключить SQL' }).click();
+  await modal.getByLabel('Таблица').selectOption({ label: 'sales' });
+  await modal.getByRole('button', { name: 'Добавить таблицу' }).click();
+
+  await expect(page.locator('.editor-dataset-badge')).toContainText('sales');
+  await expect(modal).toBeHidden();
 });

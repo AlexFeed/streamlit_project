@@ -30,7 +30,8 @@ const EditorHeader = ({
                           canRedo,
                           onSaveProject,
                           onGoHome,
-                          onUploadDataset
+                          onUploadDataset,
+                          onConnectSql,
                       }) => {
     const { t } = useTranslation();
 
@@ -71,6 +72,14 @@ const EditorHeader = ({
                     onClick={onUploadDataset}>
                     <Upload aria-hidden="true" />
                     {t('editor.upload')}
+                </button>
+                <button
+                    type="button"
+                    className="btn btn-secondary editor-action-button"
+                    onClick={onConnectSql}
+                >
+                    <Database aria-hidden="true" />
+                    {t('editor.sqlConnect')}
                 </button>
 
                 <div className="editor-header-divider"/>

@@ -136,3 +136,49 @@ export const inspectExcelSheets = async (file) => {
     }
     return response.json();
 };
+
+export const createSqlConnection = async (payload) => {
+    const formData = new FormData();
+    Object.entries(payload).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') {
+            formData.append(key, value);
+        }
+    });
+
+    const response = await authFetch('/datasets/sql/connections', {
+        method: 'POST',
+        body: formData,
+    });
+    if (!response.ok) {
+        const error = await response.json().catch(() => null);
+        throw new Error(error?.detail || 'SQL connection failed');
+    }
+    return response.json();
+};
+
+export const createSqlDataset = async (connectionId, selection) => {
+    const response = await authFetch(
+        `/datasets/sql/connections/${connectionId}/datasets`,
+        {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(selection),
+        }
+    );
+    if (!response.ok) {
+        const error = await response.json().catch(() => null);
+        throw new Error(error?.detail || 'SQL table could not be added');
+    }
+    return response.json();
+};
+
+export const deleteSqlConnection = async (connectionId) => {
+    const response = await authFetch(
+        `/datasets/sql/connections/${connectionId}`,
+        { method: 'DELETE' }
+    );
+    if (!response.ok && response.status !== 404) {
+        const error = await response.json().catch(() => null);
+        throw new Error(error?.detail || 'SQL connection cleanup failed');
+    }
+};

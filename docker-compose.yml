@@ -5,6 +5,8 @@ services:
     ports:
       - "8000:8000"
       - "8501:8501"
+    environment:
+      SQL_CREDENTIALS_ENCRYPTION_KEY: ${SQL_CREDENTIALS_ENCRYPTION_KEY:-}
     volumes:
       - streamlit_storage:/app/storage
     restart: unless-stopped

@@ -5,6 +5,7 @@ import PropertiesPanel from './components/PropertiesPanel';
 import EditorHeader from './components/EditorHeader';
 import SaveProjectModal from './components/modals/SaveProjectModal';
 import UploadDatasetModal from "./components/modals/UploadDatasetModal.jsx";
+import ConnectSqlModal from "./components/modals/ConnectSqlModal.jsx";
 import { useParams, useNavigate } from 'react-router-dom';
 import {
     closestCenter,
@@ -58,6 +59,7 @@ const EditorPage = () => {
 
     const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
     const [isUploadDatasetModalOpen, setIsUploadDatasetModalOpen] = useState(false);
+    const [isConnectSqlModalOpen, setIsConnectSqlModalOpen] = useState(false);
     const canvasRef = useRef(null);
 
     const {
@@ -68,6 +70,9 @@ const EditorPage = () => {
         isDatasetClearing,
         isDatasetPreviewLoading,
         uploadNewDataset,
+        connectSql,
+        addSqlDataset,
+        discardSqlConnection,
         removeDataset,
     } = useDatasetState({ useDraftStorage: isDraftMode });
 
@@ -451,12 +456,22 @@ const EditorPage = () => {
                         onSaveProject={handleSaveClick}
                         onGoHome={handleGoHome}
                         onUploadDataset={() => setIsUploadDatasetModalOpen(true)}
+                        onConnectSql={() => setIsConnectSqlModalOpen(true)}
                     />
 
                     <UploadDatasetModal isOpen={isUploadDatasetModalOpen}
                                         isUploading={isDatasetUploading}
                                         onClose={() => setIsUploadDatasetModalOpen(false)}
                                         onConfirm={handleModalDatasetConfirmUpload}/>
+
+                    <ConnectSqlModal
+                        isOpen={isConnectSqlModalOpen}
+                        isBusy={isDatasetUploading}
+                        onClose={() => setIsConnectSqlModalOpen(false)}
+                        onConnect={connectSql}
+                        onAddDataset={addSqlDataset}
+                        onDiscardConnection={discardSqlConnection}
+                    />
 
                     <SaveProjectModal
                         isOpen={isSaveModalOpen}

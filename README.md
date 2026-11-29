@@ -9,10 +9,10 @@
 
 **A visual no-code builder for quickly creating interactive dashboards powered by Python and Streamlit.**
 
-**Use case:** upload a data table (`CSV`, `TSV`, or `Excel`), drag and drop charts, KPI metrics, tables, and filters onto the canvas, and get a ready-to-run web application without writing a single line of code. Designed for data analysts, product managers, and developers who want to build a working prototype or full dashboard without manual layout coding.
+**Use case:** upload a data table (`CSV`, `TSV`, or `Excel`) or connect a PostgreSQL/SQLite table, drag and drop charts, KPI metrics, tables, and filters onto the canvas, and get a ready-to-run web application without writing a single line of code. Designed for data analysts, product managers, and developers who want to build a working prototype or full dashboard without manual layout coding.
 
 ### How It Works & What You Get
-1. **Upload data:** upload one or multiple data sources and immediately bind their columns on the canvas.
+1. **Connect data:** upload one or more files or connect PostgreSQL/SQLite tables and immediately bind their columns on the canvas.
 2. **Fast visual assembly on the canvas:** drag components onto a 12-column grid, customize colors, aggregations, and build multi-page dashboards. Charts on the canvas are rendered directly in your browser using the **Recharts** library for instant feedback while editing.
 3. **Preview in Streamlit:** to see how the final app and its generated Python code actually look and behave on the **Streamlit** engine, launch the preview — your dashboard opens in an embedded modal or a separate browser tab before you download anything.
 4. **One-click source code export:** download a standalone ZIP archive (`app.py`, datasets, `requirements.txt`, and local run scripts). You are not locked into the platform — deploy the code on any server or extend it manually in Python.
@@ -82,7 +82,7 @@ This method launches the entire platform (web editor, backend server, and built-
 3. Open the builder in your browser:
    * **Web Editor:** http://localhost:5173
 
-**First launch in your browser:** register a new local account on the sign-in screen — accounts, projects, and uploaded files are persisted locally in the `streamlit_storage` Docker volume. Once signed in, create a project and upload a `CSV`, `TSV`, or `Excel` file.
+**First launch in your browser:** register a new local account on the sign-in screen — accounts, projects, and uploaded files are persisted locally in the `streamlit_storage` Docker volume. To enable SQL connections, set `SQL_CREDENTIALS_ENCRYPTION_KEY` in the Compose environment; see the backend README for key generation. Once signed in, create a project, upload a data file, or use **Connect SQL**.
 
 <details>
 <summary>Container management (stop, update, logs)</summary>
@@ -159,14 +159,14 @@ By default, the editor is available at http://localhost:5173 and connects to the
 * **Styling & navigation:** **Text** blocks with configurable font size, weight, color, and alignment, plus **Page link** components for multi-page navigation.
 
 ### Data Sources
-* **Supported formats:** `CSV`, `TSV`, and `Excel` (`.xlsx`, `.xls`).
+* **Supported sources:** `CSV`, `TSV`, `Excel` (`.xlsx`, `.xls`), PostgreSQL, and uploaded SQLite database files.
 * **Flexible import:** column delimiter selection (or auto-detection) and support for **24 encodings** (`UTF-8`, `UTF-8 with BOM`, `Windows-1251`, `CP866`, `KOI8-R`, etc.) with auto-detection.
 * **Excel sheet inspection:** when uploading a workbook, the editor reads available sheet names and lets you pick the desired sheet before importing.
 * **Multiple datasets per project:** upload several tables into one project and bind each chart, table, or filter to its own source.
 
 ### Preview, Export & Workspace
 * **Real Streamlit App Preview:** click **Preview** to verify how the dashboard looks and behaves in **Streamlit** itself (using the generated Python code and the entire uploaded dataset) inside an embedded modal or a new browser tab — without downloading the archive.
-* **Export ready-to-run project:** download a ZIP archive containing the generated `app.py`, your datasets, `requirements.txt`, and local launch scripts (`run_local.bat` / `run_local.sh`; Python is required to run the exported project locally).
+* **Export ready-to-run project:** download a ZIP archive containing the generated `app.py`, your datasets, `requirements.txt`, and local launch scripts (`run_local.bat` / `run_local.sh`; Python is required to run the exported project locally). SQL tables are exported as CSV snapshots; database credentials are never included.
 * **Account & UI:** user registration and login, project gallery with preview cards, local draft auto-saving, light/dark theme switching, and bilingual interface (**RU / EN**).
 
 ---
@@ -178,7 +178,7 @@ The project is currently in MVP stage and is primarily intended for local usage,
 ### Current Limitations
 * **File-based storage:** accounts, projects, and uploaded files are stored on the server disk (in the `streamlit_storage` Docker volume) without an external database or object storage.
 * **No team collaboration or advanced auth:** projects belong to individual accounts — there is no real-time collaboration, role-based access control (RBAC), `refresh_token`, or password reset yet.
-* **One dataset per component:** while you can upload multiple tables to a project, joining datasets (`JOIN`) or connecting directly to external databases/APIs is not yet supported in the UI.
+* **One dataset per component:** while a project can use multiple file and SQL sources, joining datasets (`JOIN`) and connecting to non-SQL APIs are not supported.
 * **Basic chart set & prototype extensions:** pie charts (`Pie Chart`) and custom Streamlit app theme builders are not available yet; the **Extensions** page in the UI is currently a showcase prototype and does not inject third-party libraries into the exported code.
 * **Shared Streamlit preview process:** the live preview runs on a single background Streamlit process, which works well for individual users or small teams but is not designed for high concurrent load.
 
@@ -187,7 +187,7 @@ The project is currently in MVP stage and is primarily intended for local usage,
 * **Richer per-chart configuration:** expanding chart-specific properties and options (additional axis settings, legends, data labels, and visual styling).
 * **Built-in code mini-editor before export:** viewing and editing the generated Python code (`app.py`) directly inside an in-app modal before downloading the project.
 * **Extensions & custom plugins support:** turning the **Extensions** section into a working plugin system so enabled libraries (such as charts, maps, and custom components) are persisted on the backend and integrated into the editor and exported `app.py` (currently the Extensions page is a static UI demo).
-* **New data sources & joins:** connecting external databases/APIs and joining multiple datasets (`JOIN`) inside a dashboard.
+* **Additional SQL dialects & joins:** supporting more SQL databases and joining multiple datasets (`JOIN`) inside a dashboard.
 * **Custom themes & publishing:** theme customization for exported apps and direct export/publishing of generated dashboards to a Git repository.
 
 ---
