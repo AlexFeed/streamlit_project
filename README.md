@@ -82,7 +82,7 @@ This method launches the entire platform (web editor, backend server, and built-
 3. Open the builder in your browser:
    * **Web Editor:** http://localhost:5173
 
-**First launch in your browser:** register a new local account on the sign-in screen — accounts, projects, and uploaded files are persisted locally in the `streamlit_storage` Docker volume. To enable SQL connections, set `SQL_CREDENTIALS_ENCRYPTION_KEY` in the Compose environment; see the backend README for key generation. Once signed in, create a project, upload a data file, or use **Connect SQL**.
+**First launch in your browser:** register a new local account on the sign-in screen — accounts, projects, and uploaded files are persisted locally in the `streamlit_storage` Docker volume. The key used to encrypt SQL connection passwords is generated automatically and stored in this volume; keep the volume so saved connections continue to work. Once signed in, create a project, upload a data file, or use **Connect SQL**.
 
 <details>
 <summary>Container management (stop, update, logs)</summary>
