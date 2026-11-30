@@ -34,6 +34,8 @@ const previewThemes = {
     },
 };
 
+const calloutColors = { info: '#3b82f6', success: '#22c55e', warning: '#f59e0b', error: '#ef4444' };
+
 const LiveComponentPreview = (props) => {
     const { item, height } = props;
     const { t, language } = useTranslation();
@@ -51,6 +53,18 @@ const LiveComponentPreview = (props) => {
     }
     if (item.type === 'text') {
         return <LiveText item={item} height={height} t={t} theme={theme} />;
+    }
+    if (item.type === 'divider') {
+        return <div className="flex h-full w-full items-center"><hr className="w-full" style={{ borderColor: theme.muted }} /></div>;
+    }
+    if (item.type === 'callout') {
+        const tone = item.config?.tone || 'info';
+        const color = calloutColors[tone] || calloutColors.info;
+        return (
+            <div aria-label={t(`editor.calloutTone.${tone}`)} className="w-full max-h-full overflow-auto rounded-md px-3 py-2 text-sm whitespace-pre-wrap break-words" style={{ backgroundColor: `${color}26`, color: theme.foreground, borderInlineStart: `3px solid ${color}` }}>
+                {item.config?.content ?? t('palette.callout.defaultContent')}
+            </div>
+        );
     }
     if (item.type === 'selectbox') {
         return <LiveFilter {...props} t={t} language={language} theme={theme} />;

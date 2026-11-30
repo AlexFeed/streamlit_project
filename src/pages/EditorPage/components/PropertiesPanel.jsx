@@ -214,7 +214,7 @@ const PropertiesPanel = ({
                             />
                         </section>
                     )}
-                    <TextField
+                    {!['divider', 'callout'].includes(type) && <TextField
                         label={type === 'text' ? t('editor.optionalTitle') : t('editor.chartTitle')}
                         value={config.title || ''}
                         onChange={(value) => updateConfig('title', value)}
@@ -224,9 +224,9 @@ const PropertiesPanel = ({
                         helperText={type === 'text'
                             ? t('editor.titleIfBlank')
                             : t('editor.titleAbove')}
-                    />
+                    />}
 
-                    {!['text', 'page_link', 'layout_group', 'tab_group'].includes(type) && (
+                    {!['text', 'divider', 'callout', 'page_link', 'layout_group', 'tab_group'].includes(type) && (
                         <FieldSelect
                             label={t('editor.dataSource')}
                             value={activeDataset?.datasetId || ''}
@@ -237,6 +237,23 @@ const PropertiesPanel = ({
                         />
                     )}
 
+                    {type === 'callout' && (
+                        <>
+                            <TextAreaField
+                                label={t('editor.text')}
+                                value={config.content ?? t('palette.callout.defaultContent')}
+                                onChange={(value) => updateConfig('content', value)}
+                            />
+                            <OptionSelect
+                                label={t('editor.calloutTone')}
+                                value={config.tone || 'info'}
+                                onChange={(value) => updateConfig('tone', value)}
+                                options={['info', 'success', 'warning', 'error'].map((value) => ({
+                                    value, label: t(`editor.calloutTone.${value}`),
+                                }))}
+                            />
+                        </>
+                    )}
                     {type === 'text' && (
                         <>
                             <TextAreaField

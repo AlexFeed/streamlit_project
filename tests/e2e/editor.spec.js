@@ -97,6 +97,18 @@ test('Delete and Backspace remove a selected canvas element', async ({ page }) =
   await expect(card).toHaveCount(0);
 });
 
+test('editor adds a divider and an editable message to the canvas', async ({ page }) => {
+  const palette = page.locator('.editor-palette');
+  const canvas = page.locator('.dashboard-canvas');
+  await palette.getByRole('button', { name: 'Разделитель', exact: true }).click();
+  await expect(canvas.getByRole('separator')).toBeVisible();
+
+  await palette.getByRole('button', { name: 'Сообщение', exact: true }).click();
+  await canvas.getByText('Добавьте сообщение для пользователей дашборда.', { exact: true }).click();
+  await page.locator('.properties-panel textarea').fill('Данные обновляются раз в неделю');
+  await expect(canvas.getByText('Данные обновляются раз в неделю', { exact: true })).toBeVisible();
+});
+
 test('editor remains usable on a narrow mobile viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
 

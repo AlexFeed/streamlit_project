@@ -259,7 +259,7 @@ const GridStackCanvas = ({
                 w: getGridWidth(item, allComponents),
                 h: getGridHeight(item),
                 minW: getMinimumGridWidth(item.type),
-                minH: compactTypes.has(item.type) ? 2 : 4,
+                minH: compactTypes.has(item.type) || ['divider', 'callout'].includes(item.type) ? 2 : 4,
                 autoPosition: !Number.isFinite(item.layout?.x)
                     || !Number.isFinite(item.layout?.y),
             };

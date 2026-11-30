@@ -11,7 +11,7 @@ export const GRID_ROW_GAP = 8;
 export const CARD_CHROME_HEIGHT = 96;
 
 export const getCardChromeHeight = (type) => (
-    ['text', 'metric', 'selectbox', 'data_control', 'progress', 'page_link', 'layout_group', 'tab_group'].includes(type)
+    ['text', 'divider', 'callout', 'metric', 'selectbox', 'data_control', 'progress', 'page_link', 'layout_group', 'tab_group'].includes(type)
         ? 0
         : CARD_CHROME_HEIGHT
 );

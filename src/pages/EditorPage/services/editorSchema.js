@@ -56,7 +56,7 @@ export const buildDashboardSchema = (snapshot, t = (key) => key) => {
             elementTextColor: component.config?.elementTextColor || '#d4d4d8',
             elementFontWeight: component.config?.elementFontWeight || 'normal',
             elementFontStyle: component.config?.elementFontStyle || 'normal',
-            datasetId: ['text', 'page_link', 'layout_group', 'tab_group'].includes(component.type)
+            datasetId: ['text', 'divider', 'callout', 'page_link', 'layout_group', 'tab_group'].includes(component.type)
                 ? null
                 : resolveDatasetId(component),
             order: index + 1,
@@ -151,6 +151,16 @@ export const buildDashboardSchema = (snapshot, t = (key) => key) => {
                 fontStyle: component.config?.fontStyle || 'normal',
                 color: component.config?.color || '#342f2b',
                 textAlign: component.config?.textAlign || 'left',
+            });
+        }
+        else if (component.type === 'divider') {
+            views.push(base);
+        }
+        else if (component.type === 'callout') {
+            views.push({
+                ...base,
+                content: (component.config?.content ?? t('palette.callout.defaultContent')).trim(),
+                tone: component.config?.tone || 'info',
             });
         }
         else if (component.type === 'page_link') {
@@ -377,6 +387,11 @@ export const validateSchema = (snapshot, t = (key) => key) => {
                 && Number(component.config?.maximum ?? 100) <= Number(component.config?.minimum ?? 0)
             ) {
                 errors.push(t('editor.validation.progressRange', { name }));
+            }
+        }
+        else if (component.type === 'callout') {
+            if (!(component.config?.content ?? t('palette.callout.defaultContent')).trim()) {
+                errors.push(t('editor.validation.textEmpty', { name }));
             }
         }
         else if (component.type === 'text') {
