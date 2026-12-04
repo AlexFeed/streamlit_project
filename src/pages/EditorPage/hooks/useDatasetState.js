@@ -104,7 +104,7 @@ export const useDatasetState = ({ useDraftStorage = true }) => {
                         );
                     } catch (error) {
                         console.error('Could not load dataset preview:', error);
-                        toast.error(t('editor.datasetPreviewFailure'));
+                        toast.error(error?.message || t('editor.datasetPreviewFailure'));
                         setPreviewRowsByDataset((prev) => ({
                             ...prev,
                             [ds.datasetId]: ds.sampleRows || [],
@@ -150,7 +150,7 @@ export const useDatasetState = ({ useDraftStorage = true }) => {
             return datasetInfo;
         } catch (error) {
             console.error('Could not upload dataset:', error);
-            toast.error(t('editor.datasetUploadFailure'));
+            toast.error(error?.message || t('editor.datasetUploadFailure'));
             return null;
         } finally {
             setIsDatasetUploading(false);
@@ -202,7 +202,7 @@ export const useDatasetState = ({ useDraftStorage = true }) => {
             await deleteSqlConnection(connectionId);
         } catch (error) {
             console.error('Could not remove unused SQL connection:', error);
-            toast.error(error.message || t('editor.sqlConnectionCleanupFailure'));
+            toast.error(error?.message || t('editor.sqlConnectionCleanupFailure'));
         }
     };
 
@@ -219,7 +219,7 @@ export const useDatasetState = ({ useDraftStorage = true }) => {
             });
         } catch (error) {
             console.error('Could not delete dataset:', error);
-            toast.error(t('editor.datasetDeleteFailure'));
+            toast.error(error?.message || t('editor.datasetDeleteFailure'));
         } finally {
             setIsDatasetClearing(false);
         }

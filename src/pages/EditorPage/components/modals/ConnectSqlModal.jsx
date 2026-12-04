@@ -2,14 +2,6 @@ import { Database, Loader2, Search, X } from 'lucide-react';
 import { useState } from 'react';
 import useTranslation from '../../../../shared/translation/useTranslation.js';
 
-const SQL_ERROR_TRANSLATIONS = {
-    sql_permission_denied: 'editor.sqlPermissionDenied',
-    sql_table_unavailable: 'editor.sqlTableUnavailable',
-    sql_authentication_failed: 'editor.sqlAuthenticationFailed',
-    sql_connection_unavailable: 'editor.sqlConnectionUnavailable',
-    sql_query_failed: 'editor.sqlQueryFailed',
-};
-
 const ConnectSqlModal = ({
     isOpen,
     isBusy = false,
@@ -73,13 +65,6 @@ const ConnectSqlModal = ({
         onClose();
     };
 
-    const getErrorMessage = (error, fallbackKey) => {
-        const translationKey = SQL_ERROR_TRANSLATIONS[error?.code];
-        return translationKey
-            ? t(translationKey)
-            : error?.message || t(fallbackKey);
-    };
-
     const handleConnect = async (event) => {
         event.preventDefault();
         setErrorMessage('');
@@ -110,7 +95,7 @@ const ConnectSqlModal = ({
                 setStep('table');
             }
         } catch (error) {
-            setErrorMessage(getErrorMessage(error, 'editor.sqlConnectionFailure'));
+            setErrorMessage(error?.message || t('editor.sqlConnectionFailure'));
         } finally {
             setOperation('');
         }
@@ -128,7 +113,7 @@ const ConnectSqlModal = ({
             setPreview(result);
             setStep('preview');
         } catch (error) {
-            setErrorMessage(getErrorMessage(error, 'editor.sqlTableFailure'));
+            setErrorMessage(error?.message || t('editor.sqlTableFailure'));
         } finally {
             setOperation('');
         }
@@ -148,7 +133,7 @@ const ConnectSqlModal = ({
                 onClose();
             }
         } catch (error) {
-            setErrorMessage(getErrorMessage(error, 'editor.sqlTableFailure'));
+            setErrorMessage(error?.message || t('editor.sqlTableFailure'));
         } finally {
             setOperation('');
         }

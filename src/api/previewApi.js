@@ -1,4 +1,4 @@
-import { authFetch } from './apiClient.js';
+import { authFetch, throwApiError } from './apiClient.js';
 
 // Create a preview session for the given dashboard schema.
 //
@@ -26,8 +26,7 @@ export const createPreviewSession = async ({ schema }) => {
     });
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'Could not start the preview session.');
+        await throwApiError(response, 'editor.previewFailure');
     }
 
     return response.json();
@@ -46,8 +45,7 @@ export const updatePreviewSession = async (sessionId, { schema }) => {
     });
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'Could not update the preview session.');
+        await throwApiError(response, 'editor.previewFailure');
     }
 
     return response.json();
@@ -60,8 +58,7 @@ export const deletePreviewSession = async (sessionId) => {
     });
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'Could not close the preview session.');
+        await throwApiError(response, 'editor.previewFailure');
     }
 
     return response.json();

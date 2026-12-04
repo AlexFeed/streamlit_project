@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
     deleteProject,
@@ -9,6 +9,10 @@ import useTranslation from '../../../shared/translation/useTranslation.js';
 
 export const useProjects = () => {
     const { t } = useTranslation();
+    // Keep latest `t` in a ref so `fetchProjects` stays stable and does not
+    // re-fetch `/projects` when the user toggles the UI language.
+    const translationRef = useRef(t);
+    translationRef.current = t;
     const [projects, setProjects] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
@@ -22,7 +26,7 @@ export const useProjects = () => {
             setProjects(serverProjects);
         } catch (error) {
             console.error('Could not load projects:', error);
-            setLoadError('projects.loadError');
+            setLoadError(error?.message || translationRef.current('projects.loadError'));
         } finally {
             setIsLoading(false);
         }
@@ -41,7 +45,7 @@ export const useProjects = () => {
             return true;
         } catch (error) {
             console.error('Could not delete project:', error);
-            toast.error(t('projects.deleteError'));
+            toast.error(error?.message || t('projects.deleteError'));
             return false;
         }
     }, [t]);
@@ -50,7 +54,7 @@ export const useProjects = () => {
         if (!id) return false;
 
         try {
-            await updateProject(id, { title: newTitle });
+            await updateProject(id, { title: newTitle }, 'projects.saveTitleError');
             setProjects((prevProjects) => prevProjects.map((p) =>
                 p.id === id
                     ? { ...p, title: newTitle, updatedAt: new Date().toISOString() }
@@ -59,7 +63,7 @@ export const useProjects = () => {
             return true;
         } catch (error) {
             console.error('Could not update project title:', error);
-            toast.error(t('projects.saveTitleError'));
+            toast.error(error?.message || t('projects.saveTitleError'));
             return false;
         }
     }, [t]);
@@ -68,7 +72,7 @@ export const useProjects = () => {
         if (!id) return false;
 
         try {
-            await updateProject(id, { description: newDesc });
+            await updateProject(id, { description: newDesc }, 'projects.saveDescriptionError');
             setProjects((prevProjects) => prevProjects.map((p) =>
                 p.id === id
                     ? { ...p, description: newDesc, updatedAt: new Date().toISOString() }
@@ -77,7 +81,7 @@ export const useProjects = () => {
             return true;
         } catch (error) {
             console.error('Could not update project description:', error);
-            toast.error(t('projects.saveDescriptionError'));
+            toast.error(error?.message || t('projects.saveDescriptionError'));
             return false;
         }
     }, [t]);

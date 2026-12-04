@@ -1,4 +1,4 @@
-import { authFetch } from './apiClient.js';
+import { authFetch, throwApiError } from './apiClient.js';
 
 // Upload a dataset to the backend.
 //
@@ -40,8 +40,7 @@ export const uploadDataset = async (payload) => {
     });
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'Dataset upload failed');
+        await throwApiError(response, 'editor.datasetUploadFailure');
     }
 
     return response.json();
@@ -59,8 +58,7 @@ export const getDataset = async (datasetId) => {
     const response = await authFetch(`/datasets/${datasetId}`);
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'Dataset loading failed');
+        await throwApiError(response, 'editor.datasetPreviewFailure');
     }
 
     return response.json();
@@ -86,8 +84,7 @@ export const getDatasetPreview = async (datasetId, limit = 1000) => {
     );
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'Dataset preview loading failed');
+        await throwApiError(response, 'editor.datasetPreviewFailure');
     }
 
     return response.json();
@@ -105,8 +102,7 @@ export const deleteDataset = async (datasetId) => {
     });
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'Dataset delete failed');
+        await throwApiError(response, 'editor.datasetDeleteFailure');
     }
 
     return response.json();
@@ -131,21 +127,9 @@ export const inspectExcelSheets = async (file) => {
         body: formData,
     });
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'Could not retrieve Excel sheet names');
+        await throwApiError(response, 'editor.inspectSheetsError');
     }
     return response.json();
-};
-
-const throwSqlApiError = async (response, fallbackMessage) => {
-    const error = await response.json().catch(() => null);
-    const detail = error?.detail;
-    if (detail && typeof detail === 'object') {
-        const apiError = new Error(fallbackMessage);
-        apiError.code = detail.code;
-        throw apiError;
-    }
-    throw new Error(detail || fallbackMessage);
 };
 
 export const createSqlConnection = async (payload) => {
@@ -161,7 +145,7 @@ export const createSqlConnection = async (payload) => {
         body: formData,
     });
     if (!response.ok) {
-        await throwSqlApiError(response, 'SQL connection failed');
+        await throwApiError(response, 'editor.sqlConnectionFailure');
     }
     return response.json();
 };
@@ -176,7 +160,7 @@ export const previewSqlTable = async (connectionId, selection) => {
         }
     );
     if (!response.ok) {
-        await throwSqlApiError(response, 'SQL table preview failed');
+        await throwApiError(response, 'editor.sqlTableFailure');
     }
     return response.json();
 };
@@ -191,7 +175,7 @@ export const createSqlDataset = async (connectionId, selection) => {
         }
     );
     if (!response.ok) {
-        await throwSqlApiError(response, 'SQL table could not be added');
+        await throwApiError(response, 'editor.sqlTableFailure');
     }
     return response.json();
 };
@@ -202,7 +186,6 @@ export const deleteSqlConnection = async (connectionId) => {
         { method: 'DELETE' }
     );
     if (!response.ok && response.status !== 404) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'SQL connection cleanup failed');
+        await throwApiError(response, 'editor.sqlConnectionCleanupFailure');
     }
 };

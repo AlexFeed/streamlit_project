@@ -124,7 +124,7 @@ const UploadDatasetModal = ({
                 setAvailableSheets(sheets);
                 if (sheets.length > 0) setSheetName(sheets[0]);
             } catch (error) {
-                toast.error(t('editor.inspectSheetsError'));
+                toast.error(error?.message || t('editor.inspectSheetsError'));
                 console.error('Could not inspect Excel sheets:', error);
                 setAvailableSheets([]);
             } finally {

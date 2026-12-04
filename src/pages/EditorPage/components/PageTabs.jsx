@@ -1,9 +1,8 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import {Pencil, Plus, Trash2} from 'lucide-react';
 import useTranslation from '../../../shared/translation/useTranslation.js';
-import EditorTooltip from './EditorTooltip.jsx';
 
-const PageTabs = ({ pages, activePageId, onSelect, onAdd, onRename, onDelete }) => {
-    const { t } = useTranslation();
+const PageTabs = ({pages, activePageId, onSelect, onAdd, onRename, onDelete}) => {
+    const {t} = useTranslation();
     const activePage = pages.find((page) => page.id === activePageId);
 
     const handleRename = () => {
@@ -14,7 +13,7 @@ const PageTabs = ({ pages, activePageId, onSelect, onAdd, onRename, onDelete }) 
 
     const handleDelete = () => {
         if (!activePage || pages.length <= 1) return;
-        if (window.confirm(t('editor.deletePageConfirm', { title: activePage.title }))) {
+        if (window.confirm(t('editor.deletePageConfirm', {title: activePage.title}))) {
             onDelete(activePage.id);
         }
     };
@@ -23,18 +22,16 @@ const PageTabs = ({ pages, activePageId, onSelect, onAdd, onRename, onDelete }) 
         <div className="editor-page-tabs" data-preview-exclude>
             <div className="editor-page-tabs-list">
                 {pages.map((page) => (
-                    <EditorTooltip key={page.id} content={page.title}>
-                        <button
-                            type="button"
-                            onClick={() => onSelect(page.id)}
-                            className={`editor-page-tab ${page.id === activePageId ? 'is-active' : ''}`}
-                        >
-                            {page.title}
-                        </button>
-                    </EditorTooltip>
+                    <button
+                        type="button"
+                        onClick={() => onSelect(page.id)}
+                        className={`editor-page-tab ${page.id === activePageId ? 'is-active' : ''}`}
+                    >
+                        {page.title}
+                    </button>
                 ))}
                 <button type="button" onClick={onAdd} className="editor-page-tab editor-page-tab-add">
-                    <Plus aria-hidden="true" />
+                    <Plus aria-hidden="true"/>
                     {t('editor.addPage')}
                 </button>
             </div>
@@ -46,7 +43,7 @@ const PageTabs = ({ pages, activePageId, onSelect, onAdd, onRename, onDelete }) 
                     aria-label={t('editor.renamePage')}
                     title={t('editor.renamePage')}
                 >
-                    <Pencil aria-hidden="true" />
+                    <Pencil aria-hidden="true"/>
                 </button>
                 <button
                     type="button"
@@ -56,7 +53,7 @@ const PageTabs = ({ pages, activePageId, onSelect, onAdd, onRename, onDelete }) 
                     aria-label={t('editor.deletePage')}
                     title={t('editor.deletePage')}
                 >
-                    <Trash2 aria-hidden="true" />
+                    <Trash2 aria-hidden="true"/>
                 </button>
             </div>
         </div>
