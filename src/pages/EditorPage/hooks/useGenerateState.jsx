@@ -33,7 +33,7 @@ export const useGenerateState = () => {
 
         } catch (error) {
             console.error('Could not generate the dashboard:', error);
-            toast.error(t('editor.generateFailure'));
+            toast.error(error?.message || t('editor.generateFailure'));
         } finally {
             setIsGenerating(false);
         }

@@ -25,3 +25,8 @@ dist-ssr
 
 # Tests
 test-results/
+
+# Environment variables
+.env
+.env.*
+!.env.example

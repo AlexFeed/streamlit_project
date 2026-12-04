@@ -1,6 +1,6 @@
 // authApi.js
 
-import { authFetch, API_BASE_URL } from './apiClient.js';
+import { apiFetch, authFetch, throwApiError } from './apiClient.js';
 import {logoutAndClearLocalData} from "./authStorage.js";
 
 // Register a user, then authenticate.
@@ -17,7 +17,7 @@ import {logoutAndClearLocalData} from "./authStorage.js";
 //   token_type: "bearer"
 // }
 export const register = async ({ email, password, name }) => {
-    const response = await fetch(`${API_BASE_URL}/auth/register`, {
+    const response = await apiFetch('/auth/register', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -26,9 +26,7 @@ export const register = async ({ email, password, name }) => {
     });
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-
-        throw new Error(error?.detail || 'Register failed');
+        await throwApiError(response, 'auth.error');
     }
 
     return login({ email, password });
@@ -52,7 +50,7 @@ export const login = async ({ email, password }) => {
     formData.append('username', email);
     formData.append('password', password);
 
-    const response = await fetch(`${API_BASE_URL}/auth/token`, {
+    const response = await apiFetch('/auth/token', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -61,9 +59,7 @@ export const login = async ({ email, password }) => {
     });
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-
-        throw new Error(error?.detail || 'Login failed');
+        await throwApiError(response, 'auth.error');
     }
 
     return response.json();
@@ -85,9 +81,7 @@ export const getMe = async () => {
     const response = await authFetch('/auth/me');
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-
-        throw new Error(error?.detail || 'Unauthorized');
+        await throwApiError(response, 'settings.profileError');
     }
 
     return response.json();
@@ -103,9 +97,7 @@ export const changePassword = async ({ currentPassword, newPassword }) => {
     });
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-
-        throw new Error(error?.detail || 'Password change failed');
+        await throwApiError(response, 'settings.passwordChangeError');
     }
 
     return response.json();

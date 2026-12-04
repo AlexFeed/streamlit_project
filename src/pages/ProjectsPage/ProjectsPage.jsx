@@ -71,7 +71,7 @@ const ProjectsPage = () => {
         }
 
         if (loadError) {
-            return <div className="sp-error-message">{t(loadError)}</div>;
+            return <div className="sp-error-message">{loadError}</div>;
         }
 
         if (filteredProjects.length === 0) {

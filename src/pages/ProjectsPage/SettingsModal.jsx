@@ -96,7 +96,7 @@ const SettingsModal = ({ onClose }) => {
                 {isProfileLoading ? (
                     <p>{t('settings.loadingProfile')}</p>
                 ) : profileError ? (
-                    <p className="sp-settings-error">{t('settings.profileError')}</p>
+                    <p className="sp-settings-error">{profileError}</p>
                 ) : (
                     <div className="sp-settings-profile-fields">
                       <label className="sp-settings-field">

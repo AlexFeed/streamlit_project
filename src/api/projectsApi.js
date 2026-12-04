@@ -1,4 +1,4 @@
-import { authFetch } from './apiClient.js';
+import { authFetch, throwApiError } from './apiClient.js';
 
 // Retrieve the current user's project cards.
 //
@@ -19,8 +19,7 @@ export const listProjects = async () => {
     const response = await authFetch('/projects');
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'Projects loading failed');
+        await throwApiError(response, 'projects.loadError');
     }
 
     return response.json();
@@ -61,8 +60,7 @@ export const createProject = async (payload) => {
     });
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'Project create failed');
+        await throwApiError(response, 'editor.projectCreateFailure');
     }
 
     return response.json();
@@ -87,8 +85,7 @@ export const getProject = async (projectId) => {
     const response = await authFetch(`/projects/${projectId}`);
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'Project loading failed');
+        await throwApiError(response, 'editor.projectLoadFailure');
     }
 
     return response.json();
@@ -119,7 +116,11 @@ export const getProject = async (projectId) => {
 //   createdAt: string,
 //   updatedAt: string
 // }
-export const updateProject = async (projectId, payload) => {
+export const updateProject = async (
+    projectId,
+    payload,
+    fallbackKey = 'editor.projectSaveFailure'
+) => {
     const response = await authFetch(`/projects/${projectId}`, {
         method: 'PUT',
         headers: {
@@ -129,8 +130,7 @@ export const updateProject = async (projectId, payload) => {
     });
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'Project update failed');
+        await throwApiError(response, fallbackKey);
     }
 
     return response.json();
@@ -148,8 +148,7 @@ export const deleteProject = async (projectId) => {
     });
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'Project delete failed');
+        await throwApiError(response, 'projects.deleteError');
     }
 
     return response.json();

@@ -54,11 +54,16 @@ const AuthPage = () => {
       }
 
       navigate('/', { replace: true });
-    } catch {
-      setError(t('auth.error'));
+    } catch (err) {
+      setError(err?.message || t('auth.error'));
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleToggleMode = (nextIsLogin) => {
+    setError(null);
+    setIsLogin(nextIsLogin);
   };
 
   return (
@@ -77,7 +82,7 @@ const AuthPage = () => {
                 formData={formData}
                 handleInputChange={handleInputChange}
                 handleSubmit={handleSubmit}
-                setIsLogin={setIsLogin}
+                setIsLogin={handleToggleMode}
                 error={error}
                 loading={loading}
             />

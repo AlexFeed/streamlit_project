@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import * as authApi from '../../api/authApi.js';
 import { getAuthToken, saveAuth } from '../../api/authStorage.js';
@@ -6,21 +6,25 @@ import useTranslation from './../translation/useTranslation.js';
 
 export const useAuth = ({ autoFetchProfile = false } = {}) => {
     const { t } = useTranslation();
+    // Keep latest `t` in a ref so `loadProfile` stays stable and does not
+    // re-fetch `/auth/me` when the user toggles the UI language in Settings.
+    const translationRef = useRef(t);
+    translationRef.current = t;
     const [profile, setProfile] = useState(null);
     const [isProfileLoading, setIsProfileLoading] = useState(autoFetchProfile);
-    const [profileError, setProfileError] = useState(false);
+    const [profileError, setProfileError] = useState('');
     const [isPasswordSaving, setIsPasswordSaving] = useState(false);
 
     const loadProfile = useCallback(async () => {
         try {
             setIsProfileLoading(true);
-            setProfileError(false);
+            setProfileError('');
             const user = await authApi.getMe();
             setProfile(user);
             return user;
         } catch (error) {
             console.error('Could not load profile:', error);
-            setProfileError(true);
+            setProfileError(error?.message || translationRef.current('settings.profileError'));
             return null;
         } finally {
             setIsProfileLoading(false);
@@ -43,7 +47,7 @@ export const useAuth = ({ autoFetchProfile = false } = {}) => {
             console.error('Could not change password:', error);
             return {
                 success: false,
-                error: t('settings.passwordChangeError'),
+                error: error?.message || t('settings.passwordChangeError'),
             };
         } finally {
             setIsPasswordSaving(false);

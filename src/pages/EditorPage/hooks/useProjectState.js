@@ -42,7 +42,7 @@ export const useProjectState = ({
                 setDatasets(fetchedProject.datasets || []);
             } catch (error) {
                 console.error('Could not load project:', error);
-                toast.error(translationRef.current('editor.projectLoadFailure'));
+                toast.error(error?.message || translationRef.current('editor.projectLoadFailure'));
             } finally {
                 setIsProjectLoading(false);
             }
@@ -83,7 +83,7 @@ export const useProjectState = ({
             return savedProject;
         } catch (error) {
             console.error('Could not create project:', error);
-            toast.error(t('editor.projectCreateFailure'));
+            toast.error(error?.message || t('editor.projectCreateFailure'));
             return null;
         } finally {
             setIsProjectSaving(false);
@@ -121,7 +121,7 @@ export const useProjectState = ({
             return updatedProject;
         } catch (error) {
             console.error('Could not update project:', error);
-            toast.error(t('editor.projectSaveFailure'));
+            toast.error(error?.message || t('editor.projectSaveFailure'));
             return null;
         } finally {
             setIsProjectSaving(false);

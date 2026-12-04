@@ -1,4 +1,4 @@
-import { authFetch } from './apiClient.js';
+import { authFetch, throwApiError } from './apiClient.js';
 
 // Generate a standalone Streamlit project.
 //
@@ -20,12 +20,11 @@ export const generateProjectZip = async ({ schema }) => {
             schema,
         }),
     });
-    if (response.status === 404) {
-        throw new Error('Dataset not found on the backend. Upload the CSV again.');
-    }
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.detail || 'Could not generate the Streamlit file.');
+        await throwApiError(
+            response,
+            response.status === 404 ? 'Dataset not found' : 'editor.generateFailure'
+        );
     }
     return response.blob();
 };
