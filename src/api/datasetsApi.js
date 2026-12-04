@@ -1,4 +1,5 @@
 import { authFetch, throwApiError } from './apiClient.js';
+import { getDictionary } from '../shared/translation/index.js';
 
 // Upload a dataset to the backend.
 //
@@ -31,7 +32,10 @@ export const uploadDataset = async (payload) => {
         if (encoding && encoding !== 'auto') formData.append('encoding', encoding);
         if (sheetName) formData.append('sheetName', sheetName);
     } else {
-        throw new Error('No file provided for upload');
+        const dictionary = getDictionary(
+            typeof document !== 'undefined' ? document.documentElement?.lang : undefined
+        );
+        throw new Error(dictionary['editor.chooseFileError']);
     }
 
     const response = await authFetch('/datasets/upload', {

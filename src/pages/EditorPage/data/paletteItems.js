@@ -61,8 +61,8 @@ export const paletteItems = {
             title: '',
             surface: 'none',
             tabs: [
-                { id: 'tab-1', label: 'Вкладка 1' },
-                { id: 'tab-2', label: 'Вкладка 2' },
+                { id: 'tab-1', label: 'Tab 1' },
+                { id: 'tab-2', label: 'Tab 2' },
             ],
             activeTabId: 'tab-1',
             gap: 8,

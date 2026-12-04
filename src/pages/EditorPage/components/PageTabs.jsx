@@ -23,6 +23,7 @@ const PageTabs = ({pages, activePageId, onSelect, onAdd, onRename, onDelete}) =>
             <div className="editor-page-tabs-list">
                 {pages.map((page) => (
                     <button
+                        key={page.id}
                         type="button"
                         onClick={() => onSelect(page.id)}
                         className={`editor-page-tab ${page.id === activePageId ? 'is-active' : ''}`}

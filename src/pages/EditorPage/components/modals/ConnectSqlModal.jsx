@@ -1,5 +1,5 @@
-import { Database, Loader2, Search, X } from 'lucide-react';
-import { useState } from 'react';
+import { Database, Loader2, Search, Upload, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import useTranslation from '../../../../shared/translation/useTranslation.js';
 
 const ConnectSqlModal = ({
@@ -12,6 +12,8 @@ const ConnectSqlModal = ({
     onDiscardConnection,
 }) => {
     const { t } = useTranslation();
+    const mouseDownTargetRef = useRef(null);
+    const sqliteFileInputRef = useRef(null);
     const [dialect, setDialect] = useState('postgresql');
     const [name, setName] = useState('');
     const [host, setHost] = useState('');
@@ -28,16 +30,6 @@ const ConnectSqlModal = ({
     const [operation, setOperation] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
 
-    if (!isOpen) return null;
-
-    const selected = connection?.tables?.find(
-        (table) => `${table.schema}\u0000${table.name}` === selectedTable
-    );
-    const filteredTables = (connection?.tables || []).filter((table) => {
-        const label = table.schema ? `${table.schema}.${table.name}` : table.name;
-        return label.toLowerCase().includes(tableSearch.trim().toLowerCase());
-    });
-
     const resetForm = () => {
         setDialect('postgresql');
         setName('');
@@ -47,6 +39,7 @@ const ConnectSqlModal = ({
         setUsername('');
         setPassword('');
         setDatabaseFile(null);
+        if (sqliteFileInputRef.current) sqliteFileInputRef.current.value = '';
         setConnection(null);
         setSelectedTable('');
         setTableSearch('');
@@ -56,14 +49,35 @@ const ConnectSqlModal = ({
         setErrorMessage('');
     };
 
-    const handleClose = async () => {
+    const handleClose = useCallback(() => {
         if (isBusy) return;
-        if (connection?.connectionId) {
-            await onDiscardConnection(connection.connectionId);
-        }
+        const connectionId = connection?.connectionId;
         resetForm();
         onClose();
-    };
+        if (connectionId) {
+            void onDiscardConnection(connectionId);
+        }
+    }, [isBusy, connection, onDiscardConnection, onClose]);
+
+    // Allow closing with Escape while idle.
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape' && !isBusy) handleClose();
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isOpen, isBusy, handleClose]);
+
+    if (!isOpen) return null;
+
+    const selected = connection?.tables?.find(
+        (table) => `${table.schema}\u0000${table.name}` === selectedTable
+    );
+    const filteredTables = (connection?.tables || []).filter((table) => {
+        const label = table.schema ? `${table.schema}.${table.name}` : table.name;
+        return label.toLowerCase().includes(tableSearch.trim().toLowerCase());
+    });
 
     const handleConnect = async (event) => {
         event.preventDefault();
@@ -154,17 +168,29 @@ const ConnectSqlModal = ({
                 : '';
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4">
+        <div
+            onMouseDown={(event) => {
+                // Remember where the pointer press started.
+                mouseDownTargetRef.current = event.target;
+            }}
+            onClick={(event) => {
+                if (event.target === event.currentTarget && mouseDownTargetRef.current === event.currentTarget) {
+                    handleClose();
+                }
+            }}
+            className="editor-upload-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6 backdrop-blur-sm"
+        >
             <section
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="sql-connection-title"
+                onClick={(event) => event.stopPropagation()}
                 className="editor-upload-modal max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-zinc-800 bg-zinc-950 p-6 shadow-2xl shadow-black/50"
             >
-                <header className="mb-5 flex items-center justify-between">
+                <header className="relative mb-5 text-center">
                     <h2
                         id="sql-connection-title"
-                        className="editor-upload-title text-xl font-semibold text-white"
+                        className="editor-upload-title px-8 text-xl font-semibold text-white"
                     >
                         {t('editor.sqlConnectTitle')}
                     </h2>
@@ -172,14 +198,14 @@ const ConnectSqlModal = ({
                         type="button"
                         onClick={handleClose}
                         disabled={isBusy}
-                        className="text-zinc-400 hover:text-white"
-                        aria-label={t('editor.cancel')}
+                        className="absolute -right-3 -top-5 rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-900 hover:text-white disabled:opacity-50"
+                        aria-label={t('common.close')}
                     >
-                        <X aria-hidden="true" />
+                        <X aria-hidden="true" className="h-5 w-5" />
                     </button>
                 </header>
 
-                <ol className="mb-5 flex flex-wrap gap-2 text-sm" aria-label={t('editor.sqlSteps')}>
+                <ol className="mb-5 flex flex-wrap gap-2 text-xs font-medium" aria-label={t('editor.sqlSteps')}>
                     {[
                         t('editor.sqlStepConnection'),
                         t('editor.sqlStepTable'),
@@ -188,10 +214,10 @@ const ConnectSqlModal = ({
                         <li
                             key={label}
                             aria-current={visibleStep === index + 1 ? 'step' : undefined}
-                            className={`rounded-full px-3 py-1 ${
+                            className={`editor-sql-step rounded-full px-3.5 py-1.5 ${
                                 visibleStep === index + 1
-                                    ? 'bg-blue-600 text-white'
-                                    : 'bg-zinc-800 text-zinc-400'
+                                    ? 'is-active bg-blue-500 text-white'
+                                    : 'bg-zinc-900 text-zinc-400 border border-zinc-800'
                             }`}
                         >
                             {label}
@@ -201,20 +227,20 @@ const ConnectSqlModal = ({
 
                 {!connection ? (
                     <form onSubmit={handleConnect} className="space-y-4">
-                        <label className="block space-y-1 text-sm text-zinc-300">
+                        <label className="block space-y-1.5 text-xs font-medium text-zinc-300">
                             <span>{t('editor.sqlDialect')}</span>
                             <select
                                 value={dialect}
                                 onChange={(event) => setDialect(event.target.value)}
                                 disabled={isBusy}
-                                className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-white"
+                                className="editor-upload-input w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-sm text-white outline-none transition focus:border-blue-500 disabled:opacity-50"
                             >
                                 <option value="postgresql">PostgreSQL</option>
                                 <option value="sqlite">SQLite</option>
                             </select>
                         </label>
 
-                        <label className="block space-y-1 text-sm text-zinc-300">
+                        <label className="block space-y-1.5 text-xs font-medium text-zinc-300">
                             <span>{t('editor.sqlConnectionName')}</span>
                             <input
                                 value={name}
@@ -222,26 +248,86 @@ const ConnectSqlModal = ({
                                 maxLength={100}
                                 required
                                 disabled={isBusy}
-                                className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-white"
+                                className="editor-upload-input w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-sm text-white outline-none transition focus:border-blue-500 disabled:opacity-50"
                             />
                         </label>
 
                         {dialect === 'sqlite' ? (
-                            <label className="block space-y-1 text-sm text-zinc-300">
-                                <span>{t('editor.sqliteFile')}</span>
-                                <input
-                                    type="file"
-                                    accept=".db,.sqlite,.sqlite3"
-                                    onChange={(event) => setDatabaseFile(event.target.files?.[0] || null)}
-                                    required
-                                    disabled={isBusy}
-                                    className="block w-full text-sm text-zinc-300"
-                                />
-                            </label>
+                            <div>
+                                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                                    {t('editor.sqliteFile')}
+                                </label>
+                                <div
+                                    onDragOver={(event) => event.preventDefault()}
+                                    onDrop={(event) => {
+                                        event.preventDefault();
+                                        if (isBusy) return;
+                                        const file = event.dataTransfer?.files?.[0];
+                                        if (file) {
+                                            setDatabaseFile(file);
+                                            setErrorMessage('');
+                                        }
+                                    }}
+                                    onClick={() => {
+                                        if (!isBusy) sqliteFileInputRef.current?.click();
+                                    }}
+                                    className={`editor-upload-dropzone group relative flex cursor-pointer items-center justify-center rounded-2xl border-2 border-dashed p-4 transition ${
+                                        databaseFile
+                                            ? 'is-file-selected border-emerald-500/40 bg-emerald-500/5'
+                                            : 'border-zinc-800 bg-zinc-900/50 hover:border-zinc-700 hover:bg-zinc-900'
+                                    }`}
+                                >
+                                    <input
+                                        ref={sqliteFileInputRef}
+                                        type="file"
+                                        accept=".db,.sqlite,.sqlite3"
+                                        className="hidden"
+                                        disabled={isBusy}
+                                        onChange={(event) => {
+                                            const file = event.target.files?.[0] || null;
+                                            if (file) {
+                                                setDatabaseFile(file);
+                                                setErrorMessage('');
+                                            }
+                                        }}
+                                    />
+                                    {databaseFile ? (
+                                        <div className="flex items-center gap-3 text-left">
+                                            <div className="rounded-xl bg-emerald-500/10 p-2 text-emerald-400">
+                                                <Database className="h-5 w-5" />
+                                            </div>
+                                            <div>
+                                                <p className="line-clamp-1 text-sm font-medium text-white">
+                                                    {databaseFile.name}
+                                                </p>
+                                                <p className="text-xs text-zinc-400">
+                                                    {t('editor.fileSizeChooseOther', {
+                                                        size: (databaseFile.size / 1024).toFixed(1),
+                                                    })}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div className="flex items-center gap-3 text-left">
+                                            <div className="rounded-xl bg-zinc-800 p-2 text-zinc-300 transition group-hover:bg-zinc-700 group-hover:text-white">
+                                                <Upload className="h-4 w-4" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-medium text-zinc-200">
+                                                    {t('editor.dropFile')}
+                                                </p>
+                                                <p className="text-xs text-zinc-500">
+                                                    .db, .sqlite, .sqlite3
+                                                </p>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
                         ) : (
                             <>
                                 <div className="grid grid-cols-[1fr_110px] gap-3">
-                                    <label className="block space-y-1 text-sm text-zinc-300">
+                                    <label className="block space-y-1.5 text-xs font-medium text-zinc-300">
                                         <span>{t('editor.sqlHost')}</span>
                                         <input
                                             value={host}
@@ -249,10 +335,10 @@ const ConnectSqlModal = ({
                                             required
                                             disabled={isBusy}
                                             autoComplete="off"
-                                            className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-white"
+                                            className="editor-upload-input w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-sm text-white outline-none transition focus:border-blue-500 disabled:opacity-50"
                                         />
                                     </label>
-                                    <label className="block space-y-1 text-sm text-zinc-300">
+                                    <label className="block space-y-1.5 text-xs font-medium text-zinc-300">
                                         <span>{t('editor.sqlPort')}</span>
                                         <input
                                             type="number"
@@ -262,11 +348,11 @@ const ConnectSqlModal = ({
                                             onChange={(event) => setPort(event.target.value)}
                                             required
                                             disabled={isBusy}
-                                            className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-white"
+                                            className="editor-upload-input w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-sm text-white outline-none transition focus:border-blue-500 disabled:opacity-50"
                                         />
                                     </label>
                                 </div>
-                                <label className="block space-y-1 text-sm text-zinc-300">
+                                <label className="block space-y-1.5 text-xs font-medium text-zinc-300">
                                     <span>{t('editor.sqlDatabase')}</span>
                                     <input
                                         value={database}
@@ -274,11 +360,11 @@ const ConnectSqlModal = ({
                                         required
                                         disabled={isBusy}
                                         autoComplete="off"
-                                        className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-white"
+                                        className="editor-upload-input w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-sm text-white outline-none transition focus:border-blue-500 disabled:opacity-50"
                                     />
                                 </label>
                                 <div className="grid grid-cols-2 gap-3">
-                                    <label className="block space-y-1 text-sm text-zinc-300">
+                                    <label className="block space-y-1.5 text-xs font-medium text-zinc-300">
                                         <span>{t('editor.sqlUsername')}</span>
                                         <input
                                             value={username}
@@ -286,10 +372,10 @@ const ConnectSqlModal = ({
                                             required
                                             disabled={isBusy}
                                             autoComplete="off"
-                                            className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-white"
+                                            className="editor-upload-input w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-sm text-white outline-none transition focus:border-blue-500 disabled:opacity-50"
                                         />
                                     </label>
-                                    <label className="block space-y-1 text-sm text-zinc-300">
+                                    <label className="block space-y-1.5 text-xs font-medium text-zinc-300">
                                         <span>{t('editor.sqlPassword')}</span>
                                         <input
                                             type="password"
@@ -298,28 +384,28 @@ const ConnectSqlModal = ({
                                             required
                                             disabled={isBusy}
                                             autoComplete="new-password"
-                                            className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-white"
+                                            className="editor-upload-input w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-sm text-white outline-none transition focus:border-blue-500 disabled:opacity-50"
                                         />
                                     </label>
                                 </div>
                             </>
                         )}
 
-                        <footer className="flex justify-end gap-3 pt-2">
+                        <footer className="flex flex-col gap-2.5 pt-2 sm:flex-row sm:justify-end">
                             <button
                                 type="button"
                                 onClick={handleClose}
                                 disabled={isBusy}
-                                className="rounded-xl border border-zinc-700 px-4 py-2 text-zinc-200"
+                                className="rounded-2xl border border-zinc-800 bg-zinc-900 px-5 py-2.5 text-xs font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50"
                             >
                                 {t('editor.cancel')}
                             </button>
                             <button
                                 type="submit"
-                                disabled={isBusy}
-                                className="btn btn-primary"
+                                disabled={isBusy || (dialect === 'sqlite' && !databaseFile)}
+                                className="editor-upload-primary flex items-center justify-center gap-2 rounded-2xl bg-blue-500 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                {isBusy ? <Loader2 className="editor-btn-spinner" /> : <Database />}
+                                {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Database className="h-4 w-4" />}
                                 {t('editor.sqlVerifyConnection')}
                             </button>
                         </footer>
@@ -329,20 +415,20 @@ const ConnectSqlModal = ({
                         <p className="text-sm text-zinc-300">
                             {t('editor.sqlConnectedAs', { name: connection.name })}
                         </p>
-                        <label className="block space-y-1 text-sm text-zinc-300">
+                        <label className="block space-y-1.5 text-xs font-medium text-zinc-300">
                             <span>{t('editor.sqlSearchTables')}</span>
-                            <span className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-3">
+                            <span className="editor-upload-input flex items-center gap-2 rounded-2xl border border-zinc-800 bg-zinc-900 px-4 focus-within:border-blue-500">
                                 <Search aria-hidden="true" className="h-4 w-4 text-zinc-400" />
                                 <input
                                     type="search"
                                     value={tableSearch}
                                     onChange={(event) => setTableSearch(event.target.value)}
                                     disabled={isBusy}
-                                    className="w-full bg-transparent py-2 text-white outline-none"
+                                    className="w-full bg-transparent py-2.5 text-sm text-white outline-none"
                                 />
                             </span>
                         </label>
-                        <label className="block space-y-1 text-sm text-zinc-300">
+                        <label className="block space-y-1.5 text-xs font-medium text-zinc-300">
                             <span>{t('editor.sqlSelectTable')}</span>
                             <select
                                 value={selectedTable}
@@ -352,7 +438,7 @@ const ConnectSqlModal = ({
                                     setErrorMessage('');
                                 }}
                                 disabled={isBusy}
-                                className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-white"
+                                className="editor-upload-input w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-sm text-white outline-none transition focus:border-blue-500 disabled:opacity-50"
                             >
                                 <option value="">{t('editor.sqlSelectTablePlaceholder')}</option>
                                 {filteredTables.map((table) => {
@@ -371,12 +457,12 @@ const ConnectSqlModal = ({
                                 <span className="block text-zinc-400">{t('editor.sqlNoTables')}</span>
                             )}
                         </label>
-                        <footer className="flex justify-end gap-3 pt-2">
+                        <footer className="flex flex-col gap-2.5 pt-2 sm:flex-row sm:justify-end">
                             <button
                                 type="button"
                                 onClick={handleClose}
                                 disabled={isBusy}
-                                className="rounded-xl border border-zinc-700 px-4 py-2 text-zinc-200"
+                                className="rounded-2xl border border-zinc-800 bg-zinc-900 px-5 py-2.5 text-xs font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50"
                             >
                                 {t('editor.cancel')}
                             </button>
@@ -384,9 +470,9 @@ const ConnectSqlModal = ({
                                 type="button"
                                 onClick={handlePreview}
                                 disabled={isBusy || !selected}
-                                className="btn btn-primary"
+                                className="editor-upload-primary flex items-center justify-center gap-2 rounded-2xl bg-blue-500 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                {isBusy ? <Loader2 className="editor-btn-spinner" /> : <Database />}
+                                {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Database className="h-4 w-4" />}
                                 {t('editor.sqlPreviewTable')}
                             </button>
                         </footer>
@@ -401,9 +487,9 @@ const ConnectSqlModal = ({
                                 count: preview?.returnedRows || 0,
                             })}
                         </p>
-                        <div className="max-h-80 overflow-auto rounded-xl border border-zinc-800">
+                        <div className="editor-sql-preview max-h-80 overflow-auto rounded-2xl border border-zinc-800">
                             <table className="min-w-full border-collapse text-left text-sm">
-                                <thead className="sticky top-0 bg-zinc-800 text-zinc-100">
+                                <thead className="editor-sql-preview-head sticky top-0 bg-zinc-800 text-zinc-100">
                                     <tr>
                                         {preview?.fields.map((field) => (
                                             <th key={field} className="px-3 py-2 font-medium">
@@ -414,7 +500,7 @@ const ConnectSqlModal = ({
                                 </thead>
                                 <tbody>
                                     {(preview?.rows || []).map((row, rowIndex) => (
-                                        <tr key={rowIndex} className="border-t border-zinc-800 text-zinc-300">
+                                        <tr key={rowIndex} className="editor-sql-preview-row border-t border-zinc-800 text-zinc-300">
                                             {preview.fields.map((field) => (
                                                 <td key={field} className="max-w-64 truncate px-3 py-2">
                                                     {formatCell(row[field])}
@@ -430,7 +516,7 @@ const ConnectSqlModal = ({
                                 </p>
                             )}
                         </div>
-                        <footer className="flex justify-between gap-3 pt-2">
+                        <footer className="flex flex-col gap-2.5 pt-2 sm:flex-row sm:justify-between">
                             <button
                                 type="button"
                                 onClick={() => {
@@ -439,7 +525,7 @@ const ConnectSqlModal = ({
                                     setErrorMessage('');
                                 }}
                                 disabled={isBusy}
-                                className="rounded-xl border border-zinc-700 px-4 py-2 text-zinc-200"
+                                className="rounded-2xl border border-zinc-800 bg-zinc-900 px-5 py-2.5 text-xs font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50"
                             >
                                 {t('editor.sqlBackToTables')}
                             </button>
@@ -447,9 +533,9 @@ const ConnectSqlModal = ({
                                 type="button"
                                 onClick={handleAddTable}
                                 disabled={isBusy}
-                                className="btn btn-primary"
+                                className="editor-upload-primary flex items-center justify-center gap-2 rounded-2xl bg-blue-500 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                {isBusy ? <Loader2 className="editor-btn-spinner" /> : <Database />}
+                                {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Database className="h-4 w-4" />}
                                 {t('editor.sqlAddTable')}
                             </button>
                         </footer>
@@ -463,7 +549,7 @@ const ConnectSqlModal = ({
                     </p>
                 )}
                 {errorMessage && (
-                    <p className="mt-4 rounded-xl border border-red-900 bg-red-950/50 p-3 text-sm text-red-200" role="alert">
+                    <p className="editor-upload-error mt-4 rounded-2xl border border-red-900 bg-red-950/50 p-3 text-sm text-red-200" role="alert">
                         {errorMessage}
                     </p>
                 )}

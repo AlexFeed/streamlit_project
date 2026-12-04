@@ -295,28 +295,30 @@ const UploadDatasetModal = ({
                     </div>
 
                     {/* Dataset name */}
-                    <div>
-                        <label className="mb-1.5 block text-xs font-medium text-zinc-300">
-                            {t('editor.datasetName')}
-                        </label>
-                        <input
-                            type="text"
-                            value={datasetName}
-                            onChange={(e) => setDatasetName(e.target.value)}
-                            disabled={isUploading}
-                            placeholder={t('editor.datasetNamePlaceholder')}
-                            className={`editor-upload-input w-full rounded-2xl border bg-zinc-900 px-4 py-2.5 text-sm text-white outline-none transition ${
-                                hasDotInName
-                                    ? 'border-red-500/60 focus:border-red-500'
-                                    : 'border-zinc-800 focus:border-blue-500'
-                            }`}
-                        />
-                        {hasDotInName && (
-                            <p className="mt-1.5 text-xs text-red-400">
-                                {t('editor.datasetNameValidation')}
-                            </p>
-                        )}
-                    </div>
+                    {selectedFile && (
+                        <div>
+                            <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                                {t('editor.datasetName')}
+                            </label>
+                            <input
+                                type="text"
+                                value={datasetName}
+                                onChange={(e) => setDatasetName(e.target.value)}
+                                disabled={isUploading}
+                                placeholder={t('editor.datasetNamePlaceholder')}
+                                className={`editor-upload-input w-full rounded-2xl border bg-zinc-900 px-4 py-2.5 text-sm text-white outline-none transition ${
+                                    hasDotInName
+                                        ? 'border-red-500/60 focus:border-red-500'
+                                        : 'border-zinc-800 focus:border-blue-500'
+                                }`}
+                            />
+                            {hasDotInName && (
+                                <p className="mt-1.5 text-xs text-red-400">
+                                    {t('editor.datasetNameValidation')}
+                                </p>
+                            )}
+                        </div>
+                    )}
 
                     {/* Delimiter and encoding selection for CSV and TSV */}
                     {isDelimitedFile && (

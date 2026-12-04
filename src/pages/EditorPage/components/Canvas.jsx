@@ -125,20 +125,23 @@ const Canvas = ({
 
     // Checking if all canvas data and animations have finished loading before displaying the interface
     useEffect(() => {
-        if (!isDataLoaded) {
-            setIsCanvasReady(false);
-            return;
-        }
+        if (!isDataLoaded) return;
 
+        let cancelled = false;
         // Allow ResponsiveContainer debounce (50ms) and initial SVG mount to settle behind the skeleton
         const timer = setTimeout(() => {
-            const rafId = requestAnimationFrame(() => {
-                requestAnimationFrame(() => setIsCanvasReady(true));
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    if (!cancelled) setIsCanvasReady(true);
+                });
             });
-            return () => cancelAnimationFrame(rafId);
         }, 200);
 
-        return () => clearTimeout(timer);
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+            setIsCanvasReady(false);
+        };
     }, [isDataLoaded]);
 
     useEffect(() => {

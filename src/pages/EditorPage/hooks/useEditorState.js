@@ -178,6 +178,12 @@ export const useEditorState = ({ useDraftStorage = true, defaultDatasetId = ''})
                 pages.find((page) => page.id !== activePageId)?.id
             );
         }
+        if (newComponent.type === 'tab_group') {
+            newComponent.config.tabs = (newComponent.config.tabs || []).map((tab, idx) => ({
+                ...tab,
+                label: t('editor.tabDefaultTitle', { number: idx + 1 }),
+            }));
+        }
         if (!['layout_group', 'tab_group'].includes(newComponent.type)) {
             newComponent.parentId = parentId;
             newComponent.tabId = targetLayout?.tabId || null;
@@ -225,7 +231,7 @@ export const useEditorState = ({ useDraftStorage = true, defaultDatasetId = ''})
             });
         });
         setSelectedId(null);
-    }, [activePageId, components.length, defaultDatasetId, pages, setComponents]);
+    }, [activePageId, components.length, defaultDatasetId, pages, setComponents, t]);
 
     const moveComponent = useCallback((id, parentId = null, targetLayout = null) => {
         setComponents((current) => {
