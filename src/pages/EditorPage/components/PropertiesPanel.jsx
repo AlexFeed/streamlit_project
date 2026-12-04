@@ -232,8 +232,8 @@ const PropertiesPanel = ({
                             value={activeDataset?.datasetId || ''}
                             onChange={updateDataset}
                             options={datasetOptions}
-                            placeholder={t('editor.chooseCsv')}
-                            helperText={t('editor.csvSource')}
+                            placeholder={t('editor.chooseDataset')}
+                            helperText={t('editor.dataSourceHelp')}
                         />
                     )}
 
@@ -440,7 +440,7 @@ const PropertiesPanel = ({
                                     <div key={tab.id} className="flex items-end gap-2">
                                         <div className="min-w-0 flex-1">
                                             <TextField
-                                                label={`${t('palette.tabs.label')} ${index + 1}`}
+                                                label={t('editor.tabDefaultTitle', { number: index + 1 })}
                                                 value={tab.label}
                                                 onChange={(value) => updateConfig('tabs', config.tabs.map((current) => (
                                                     current.id === tab.id ? { ...current, label: value } : current
@@ -470,7 +470,7 @@ const PropertiesPanel = ({
                                         const nextIndex = (config.tabs || []).length + 1;
                                         updateConfig('tabs', [
                                             ...(config.tabs || []),
-                                            { id: `tab-${Date.now()}`, label: `${t('palette.tabs.label')} ${nextIndex}` },
+                                            { id: `tab-${Date.now()}`, label: t('editor.tabDefaultTitle', { number: nextIndex }) },
                                         ]);
                                     }}
                                 >

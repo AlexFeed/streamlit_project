@@ -149,7 +149,8 @@ test('editor connects a SQLite source and adds a selected table', async ({ page 
     });
   });
 
-  await page.getByRole('button', { name: 'Подключить SQL' }).click();
+  await page.getByRole('button', { name: 'Данные' }).click();
+  await page.getByRole('button', { name: 'SQL' }).click();
   const modal = page.getByRole('dialog');
   await modal.getByLabel('Тип базы данных').selectOption('sqlite');
   await modal.getByLabel('Название подключения').fill('Local SQLite');
@@ -164,11 +165,13 @@ test('editor connects a SQLite source and adds a selected table', async ({ page 
   await expect(modal.getByText('North')).toBeVisible();
   await modal.getByRole('button', { name: 'Добавить таблицу' }).click();
 
-  await expect(page.locator('.editor-dataset-badge')).toContainText('sales');
   await expect(modal).toBeHidden();
+  await page.getByRole('button', { name: 'Данные' }).click();
+  await expect(page.locator('.editor-data-item')).toContainText('sales');
 });
 
 test('editor explains SQL table permission errors and keeps the selected table', async ({ page }) => {
+  let discardedConnection = false;
   await page.route('**/datasets/sql/connections', async (route) => {
     await route.fulfill({
       json: {
@@ -179,6 +182,14 @@ test('editor explains SQL table permission errors and keeps the selected table',
       },
     });
   });
+  await page.route('**/datasets/sql/connections/connection-1', async (route) => {
+    if (route.request().method() === 'DELETE') {
+      discardedConnection = true;
+      await route.fulfill({ status: 204 });
+      return;
+    }
+    await route.fallback();
+  });
   await page.route('**/datasets/sql/connections/connection-1/preview', async (route) => {
     await route.fulfill({
       status: 400,
@@ -186,7 +197,8 @@ test('editor explains SQL table permission errors and keeps the selected table',
     });
   });
 
-  await page.getByRole('button', { name: 'Подключить SQL' }).click();
+  await page.getByRole('button', { name: 'Данные' }).click();
+  await page.getByRole('button', { name: 'SQL' }).click();
   const modal = page.getByRole('dialog');
   await modal.getByLabel('Тип базы данных').selectOption('sqlite');
   await modal.getByLabel('Название подключения').fill('Local SQLite');
@@ -201,5 +213,8 @@ test('editor explains SQL table permission errors and keeps the selected table',
 
   await expect(modal.getByRole('alert')).toContainText('Нет прав на чтение этой таблицы');
   await expect(modal.getByLabel('Таблица').locator('option:checked')).toHaveText('sales');
-  await modal.getByText('Отмена', { exact: true }).click();
+  await expect(modal.getByText('Отмена', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  await expect.poll(() => discardedConnection).toBe(true);
 });

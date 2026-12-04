@@ -333,7 +333,6 @@ button:disabled {
 .page-container .sp-view-toggle,
 .page-container .sp-card-banner,
 .page-container .sp-empty-icon-wrapper,
-.page-container .editor-dataset-badge,
 .page-container .properties-panel,
 .page-container .editor-canvas-panel {
   background-image: var(--surface-texture);
@@ -403,7 +402,6 @@ button:disabled {
 .page-container .delete-button,
 .page-container .sp-delete-card-btn,
 .page-container .sp-delete-list-btn,
-.page-container .editor-remove-dataset,
 .page-container .editor-clear-button,
 .page-container .properties-delete-button {
   border-color: rgb(141 104 173 / 34%);
@@ -416,7 +414,6 @@ button:disabled {
 .page-container .delete-button:hover,
 .page-container .sp-delete-card-btn:hover,
 .page-container .sp-delete-list-btn:hover,
-.page-container .editor-remove-dataset:hover,
 .page-container .editor-clear-button:hover,
 .page-container .properties-delete-button:hover {
   border-color: var(--color-destructive);
@@ -462,8 +459,7 @@ button:disabled {
   box-shadow: 0 24px 48px var(--color-shadow);
 }
 
-.editor-page .dashboard-stat,
-.editor-page .editor-dataset-badge {
+.editor-page .dashboard-stat {
   background-image: var(--surface-texture);
   box-shadow: var(--material-highlight);
 }
@@ -485,7 +481,6 @@ button:disabled {
   transform: scale(1.025);
 }
 
-.editor-page .editor-remove-dataset,
 .editor-page .editor-clear-button,
 .editor-page .properties-delete-button {
   border-color: rgb(141 104 173 / 34%);
@@ -493,7 +488,6 @@ button:disabled {
   color: var(--color-destructive);
 }
 
-.editor-page .editor-remove-dataset:hover,
 .editor-page .editor-clear-button:hover,
 .editor-page .properties-delete-button:hover {
   border-color: var(--color-destructive);
@@ -766,8 +760,7 @@ button:disabled {
 [data-theme="dark"] .editor-page .editor-header,
 [data-theme="dark"] .editor-page .editor-palette-footer,
 [data-theme="dark"] .editor-page .dashboard-canvas,
-[data-theme="dark"] .editor-page .dashboard-stat,
-[data-theme="dark"] .editor-page .editor-dataset-badge {
+[data-theme="dark"] .editor-page .dashboard-stat {
   background-color: var(--color-surface);
   background-image: none;
   backdrop-filter: none;
@@ -839,7 +832,6 @@ button:disabled {
   filter: brightness(1.18);
 }
 
-[data-theme="dark"] .editor-page .editor-remove-dataset,
 [data-theme="dark"] .editor-page .editor-clear-button,
 [data-theme="dark"] .editor-page .properties-delete-button {
   border-color: #5b456b;
@@ -849,7 +841,6 @@ button:disabled {
   box-shadow: none;
 }
 
-[data-theme="dark"] .editor-page .editor-remove-dataset:hover,
 [data-theme="dark"] .editor-page .editor-clear-button:hover,
 [data-theme="dark"] .editor-page .properties-delete-button:hover {
   border-color: #8d68ad;
