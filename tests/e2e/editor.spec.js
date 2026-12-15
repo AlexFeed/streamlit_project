@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.js';
 import { Buffer } from 'node:buffer';
 
 const setEditorStorage = async (page, theme = 'light') => {

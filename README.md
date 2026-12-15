@@ -199,6 +199,23 @@ The project is currently in MVP stage and is primarily intended for local usage,
 * **Frontend production build:** `npm run build`
 * **Detailed backend architecture, REST API, and schema contract:** see [`streamlit_project_backend`](https://github.com/AlexFeed/streamlit_project_backend).
 
+### Frontend coverage
+
+From the frontend repository root, run:
+
+```powershell
+npm ci
+npx playwright install chromium
+npm run test:coverage
+Start-Process .\coverage\frontend\index.html
+```
+
+After setup, rerun `npm run test:coverage` on its own. It starts the test
+server and Chromium automatically and measures JavaScript/JSX under `src/`.
+On GitHub, open **Actions → Frontend test coverage → a run → Artifacts**,
+download and unzip `frontend-coverage`, then open `index.html`.
+No minimum threshold is enforced yet.
+
 ---
 
 ## License

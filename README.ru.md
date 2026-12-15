@@ -199,6 +199,24 @@
 * **Сборка frontend для production:** `npm run build`
 * **Подробное описание серверной архитектуры, REST API и контракта схемы:** см. репозиторий [`streamlit_project_backend`](https://github.com/AlexFeed/streamlit_project_backend).
 
+### Покрытие фронтенда
+
+В терминале из корня репозитория фронтенда выполните:
+
+```powershell
+npm ci
+npx playwright install chromium
+npm run test:coverage
+Start-Process .\coverage\frontend\index.html
+```
+
+Для повторного замера обычно достаточно `npm run test:coverage`: он сам
+запускает тестовый Vite-сервер и Chromium. Сводка по JavaScript/JSX из `src/`
+появится в терминале, а подробный отчёт — в `coverage/frontend/index.html`.
+В GitHub откройте **Actions → Frontend test coverage → нужный запуск → Artifacts**
+и скачайте `frontend-coverage`. Распакуйте архив и откройте `index.html`.
+Минимального порога пока нет.
+
 ---
 
 ## Лицензия

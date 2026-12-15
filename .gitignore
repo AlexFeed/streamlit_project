@@ -25,6 +25,7 @@ dist-ssr
 
 # Tests
 test-results/
+coverage/
 
 # Environment variables
 .env

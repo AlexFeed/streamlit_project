@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.js';
 
 const openAuthPage = async (page, lang = 'ru') => {
   await page.addInitScript(({ initialLang }) => {
