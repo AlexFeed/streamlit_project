@@ -8,12 +8,13 @@ import useTranslation from '../../../../shared/translation/useTranslation.js';
 
 const colorPresets = [
     '#3478c8',
-    '#7656c8',
+    '#64748b',
     '#c94f8a',
     '#d65f59',
     '#d99a2b',
     '#398b67',
-    '#2f91a0',
+    '#18181b',
+    '#766d66',
 ];
 
 const ColorStyleField = ({
@@ -83,22 +84,26 @@ const ColorStyleField = ({
                             </span>
                         </div>
                     </div>
-                    <div className="grid grid-cols-7 gap-2">
-                        {colorPresets.map((color) => (
-                            <button
-                                key={color}
-                                type="button"
-                                onClick={() => onUpdate('color', color)}
-                                className={`aspect-square rounded-lg border-2 transition hover:scale-110 ${
-                                    getChartColor(type, config.color) === color
-                                        ? 'border-white'
-                                        : 'border-transparent'
-                                }`}
-                                style={{ backgroundColor: color }}
-                                aria-label={t('editor.chooseColor', { color })}
-                                title={color}
-                            />
-                        ))}
+                    <div className="grid grid-cols-8 gap-2">
+                        {colorPresets.map((preset) => {
+                            const isSelected = getChartColor(type, config.color) === preset;
+                            const defaultColor = paletteItems[type]?.defaultConfig?.color || '#3478c8';
+                            return (
+                                <button
+                                    key={preset}
+                                    type="button"
+                                    onClick={() => onUpdate('color', isSelected ? defaultColor : preset)}
+                                    className={`aspect-square rounded-lg border-2 transition-transform hover:scale-110 ${
+                                        isSelected
+                                            ? 'border-[#f47721]'
+                                            : 'border-transparent'
+                                    }`}
+                                    style={{ backgroundColor: preset }}
+                                    aria-label={t('editor.chooseColor', { color: preset })}
+                                    title={preset}
+                                />
+                            );
+                        })}
                     </div>
                 </>
             ) : (

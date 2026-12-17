@@ -224,12 +224,23 @@ const Canvas = ({
                         if (controlType === 'toggle') return !selectedValue || Boolean(row[field]);
                         if (Array.isArray(selectedValue) && selectedValue.length === 2) {
                             if (controlType === 'date') {
+                                const startTime = selectedValue[0] ? new Date(selectedValue[0]).getTime() : NaN;
+                                const endTime = selectedValue[1] ? new Date(selectedValue[1]).getTime() : NaN;
+                                if (!Number.isFinite(startTime) && !Number.isFinite(endTime)) return true;
                                 const value = new Date(row[field]).getTime();
-                                return value >= new Date(selectedValue[0]).getTime()
-                                    && value <= new Date(selectedValue[1]).getTime();
+                                if (!Number.isFinite(value)) return false;
+                                if (Number.isFinite(startTime) && value < startTime) return false;
+                                if (Number.isFinite(endTime) && value > endTime) return false;
+                                return true;
                             }
+                            const minBound = selectedValue[0] !== '' && selectedValue[0] != null ? Number(selectedValue[0]) : NaN;
+                            const maxBound = selectedValue[1] !== '' && selectedValue[1] != null ? Number(selectedValue[1]) : NaN;
+                            if (!Number.isFinite(minBound) && !Number.isFinite(maxBound)) return true;
                             const value = Number(String(row[field] ?? '').replace(/\s/g, '').replace(',', '.'));
-                            return value >= selectedValue[0] && value <= selectedValue[1];
+                            if (!Number.isFinite(value)) return false;
+                            if (Number.isFinite(minBound) && value < minBound) return false;
+                            if (Number.isFinite(maxBound) && value > maxBound) return false;
+                            return true;
                         }
                         return true;
                     }

@@ -270,8 +270,9 @@ const PropertiesPanel = ({
 
                             <ColorField
                                 label={t('editor.textColor')}
-                                value={config.color || '#342f2b'}
+                                value={config.color || '#d4d4d8'}
                                 onChange={(value) => updateConfig('color', value)}
+                                resetValue="#d4d4d8"
                             />
 
                             <OptionSelect
@@ -411,6 +412,7 @@ const PropertiesPanel = ({
                                     label={t('editor.buttonColor')}
                                     value={config.buttonColor || '#f47721'}
                                     onChange={(value) => updateConfig('buttonColor', value)}
+                                    resetValue="#f47721"
                                 />
                             </>
                         );
@@ -532,9 +534,9 @@ const PropertiesPanel = ({
                                 onUpdate={updateConfig}
                             />
 
-                            <ColorField label={t('editor.axisLabelColor')} value={config.axisLabelColor || '#766d66'} onChange={(value) => updateConfig('axisLabelColor', value)} />
+                            <ColorField label={t('editor.axisLabelColor')} value={config.axisLabelColor || '#766d66'} onChange={(value) => updateConfig('axisLabelColor', value)} resetValue="" />
                             <OptionSelect label={t('editor.axisLabelSize')} value={String(config.axisLabelFontSize || 11)} onChange={(value) => updateConfig('axisLabelFontSize', Number(value))} options={[10, 11, 12, 13, 14, 16].map((size) => ({ value: String(size), label: `${size} px` }))} />
-                            <ColorField label={t('editor.axisTitleColor')} value={config.axisTitleColor || '#766d66'} onChange={(value) => updateConfig('axisTitleColor', value)} />
+                            <ColorField label={t('editor.axisTitleColor')} value={config.axisTitleColor || '#766d66'} onChange={(value) => updateConfig('axisTitleColor', value)} resetValue="" />
                             <OptionSelect label={t('editor.axisTitleSize')} value={String(config.axisTitleFontSize || 12)} onChange={(value) => updateConfig('axisTitleFontSize', Number(value))} options={[10, 11, 12, 13, 14, 16, 18].map((size) => ({ value: String(size), label: `${size} px` }))} />
                         </>
                     )}
@@ -598,11 +600,6 @@ const PropertiesPanel = ({
                                     const parsed = Number(value);
                                     if (Number.isFinite(parsed)) updateConfig('maximum', parsed);
                                 }}
-                            />
-                            <ColorField
-                                label={t('editor.progressColor')}
-                                value={config.color || '#10b981'}
-                                onChange={(value) => updateConfig('color', value)}
                             />
                         </>
                     )}
@@ -671,7 +668,7 @@ const PropertiesPanel = ({
                         </>
                     )}
 
-                    {['metric', 'selectbox', 'page_link'].includes(type) && (
+                    {['metric', 'progress', 'selectbox', 'data_control', 'page_link'].includes(type) && (
                         <>
                             <OptionSelect
                                 label={t('editor.fontSize')}
@@ -684,7 +681,7 @@ const PropertiesPanel = ({
                             />
                             <OptionSelect label={t('editor.fontWeight')} value={appearance.elementFontWeight} onChange={(value) => updateConfig('elementFontWeight', value)} options={localizeOptions(fontWeightOptions)} />
                             <OptionSelect label={t('editor.fontStyle')} value={appearance.elementFontStyle} onChange={(value) => updateConfig('elementFontStyle', value)} options={localizeOptions(fontStyleOptions)} />
-                            <ColorField label={t('editor.textColor')} value={appearance.elementTextColor} onChange={(value) => updateConfig('elementTextColor', value)} />
+                            <ColorField label={t('editor.textColor')} value={appearance.elementTextColor} onChange={(value) => updateConfig('elementTextColor', value)} resetValue="#d4d4d8" />
                         </>
                     )}
                 </div>

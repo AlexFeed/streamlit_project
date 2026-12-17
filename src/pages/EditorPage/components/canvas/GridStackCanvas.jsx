@@ -8,6 +8,7 @@ import {
     GRID_COLUMNS,
     GRID_ROW_HEIGHT,
     contentHeightToGridUnits,
+    getComponentGridHeight,
     getComponentGridWidth,
 } from '../../services/gridLayout.js';
 
@@ -32,10 +33,7 @@ const getGridWidth = (item, components) => Math.max(
     getComponentGridWidth(item, components)
 );
 
-const getGridHeight = (item) => contentHeightToGridUnits(
-    item.layout?.height,
-    item.type
-);
+const getGridHeight = (item) => getComponentGridHeight(item);
 
 const GridStackCanvas = ({
     components,

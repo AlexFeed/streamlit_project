@@ -151,6 +151,7 @@ export default {
   "editor.download": "Download Streamlit",
   "editor.clearCanvas": "Clear canvas",
   "editor.clearConfirm": "Are you sure you want to clear the canvas? All components will be removed.",
+  "editor.clearPageConfirm": "Are you sure you want to clear this page? All components on it will be removed.",
   "editor.goHome": "Go to projects",
   "editor.goHomeTitle": "Go to projects",
   "editor.components": "Components",

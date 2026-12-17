@@ -95,7 +95,7 @@ const LiveChart = ({ item, rows, height, t, theme }) => {
         return color;
     };
 
-    if (!fieldsExist || !validAggregation) {
+    if (!xField || !yField) {
         return (
             <EmptyPreview height={height} theme={theme}>
                 {t('editor.chartNeedFields')}
@@ -107,6 +107,14 @@ const LiveChart = ({ item, rows, height, t, theme }) => {
         return (
             <EmptyPreview height={height} theme={theme}>
                 {t('editor.chartNoRows')}
+            </EmptyPreview>
+        );
+    }
+
+    if (!fieldsExist || !validAggregation) {
+        return (
+            <EmptyPreview height={height} theme={theme}>
+                {t('editor.chartNeedFields')}
             </EmptyPreview>
         );
     }

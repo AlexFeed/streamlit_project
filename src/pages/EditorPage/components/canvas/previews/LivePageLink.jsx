@@ -1,6 +1,10 @@
-const LivePageLink = ({ item, height, t}) => {
+const LivePageLink = ({ item, height, t, theme }) => {
     const label = item.config?.title || t('editor.pageLinkDefault');
     const isLink = item.config?.displayStyle === 'link';
+    const configuredTextColor = item.config?.elementTextColor;
+    const linkColor = configuredTextColor && configuredTextColor !== '#d4d4d8'
+        ? configuredTextColor
+        : theme?.foreground;
 
     return (
         <div data-canvas-drag-surface className="live-preview-page-link" style={{ height }}>
@@ -9,7 +13,7 @@ const LivePageLink = ({ item, height, t}) => {
                 style={{
                     backgroundColor: !isLink ? (item.config?.buttonColor || '#f47721') : undefined,
                     borderColor: !isLink ? (item.config?.buttonColor || '#f47721') : undefined,
-                    color: item.config?.elementTextColor || undefined,
+                    color: isLink ? linkColor : (configuredTextColor || undefined),
                     fontSize: item.config?.elementFontSize && item.config.elementFontSize !== 'auto'
                         ? `${item.config.elementFontSize}px`
                         : undefined,
