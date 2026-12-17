@@ -3,9 +3,11 @@ import { toast } from 'sonner';
 import { compileDashboardSchema } from '../services/editorSchema.js';
 import { createPreviewSession, updatePreviewSession } from '../../../api/previewApi.js';
 import useTranslation from '../../../shared/translation/useTranslation.js';
+import useTheme from '../../../shared/theme/useTheme.js';
 
 export const usePreviewState = () => {
     const { t } = useTranslation();
+    const { theme } = useTheme();
     const [isPreviewLoading, setIsPreviewLoading] = useState(false);
     const [previewUrl, setPreviewUrl] = useState(null);
     const [previewSessionId, setPreviewSessionId] = useState(null);
@@ -16,7 +18,7 @@ export const usePreviewState = () => {
 
     const handleOpenPreview = async (snapshot) => {
         try {
-            const { schema, errors } = compileDashboardSchema(snapshot, t);
+            const { schema, errors } = compileDashboardSchema(snapshot, t, { theme });
             if (errors.length > 0) {
                 errors.forEach((err) => toast.error(err));
                 return null;

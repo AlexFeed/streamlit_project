@@ -59,7 +59,7 @@ const LiveComponentPreview = (props) => {
         return <LiveDataControl {...props} t={t} theme={theme} />;
     }
     if (item.type === 'page_link') {
-        return <LivePageLink item={item} height={height} t={t} />;
+        return <LivePageLink item={item} height={height} t={t} theme={theme} />;
     }
     if (item.type === 'table') {
         return <LiveTable item={item} rows={props.rows} height={height} t={t} theme={theme} />;

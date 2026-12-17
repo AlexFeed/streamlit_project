@@ -138,12 +138,12 @@ export const TextAreaField = ({
 
 const basicColorPresets = [
     '#3478c8',
-    '#7656c8',
+    '#64748b',
     '#c94f8a',
     '#d65f59',
     '#d99a2b',
     '#398b67',
-    '#2f91a0',
+    '#766d66',
     '#ffffff',
     '#18181b'
 ];
@@ -154,6 +154,7 @@ export const ColorField = ({
                                onChange,
                                helperText,
                                presets = basicColorPresets,
+                               resetValue,
                            }) => (
     <div className={panelSectionClassName}>
         <LabelWithTooltip label={label} helperText={helperText} />
@@ -170,22 +171,27 @@ export const ColorField = ({
         </div>
         {presets && presets.length > 0 && (
             <div className="mt-2.5 flex items-center gap-1.5">
-                {presets.map((preset) => (
-                    <button
-                        key={preset}
-                        type="button"
-                        onClick={() => onChange(preset)}
-                        className={`aspect-square flex-1 min-w-0 rounded-md border-2 transition hover:scale-110 ${
-                            (value || '').toLowerCase() === preset.toLowerCase()
-                                ? 'border-white shadow-md'
-                                : preset === '#ffffff'
-                                    ? 'border-zinc-700'
-                                    : 'border-transparent'
-                        }`}
-                        style={{ backgroundColor: preset }}
-                        title={preset}
-                    />
-                ))}
+                {presets.map((preset) => {
+                    const isSelected = (value || '').toLowerCase() === preset.toLowerCase();
+                    return (
+                        <button
+                            key={preset}
+                            type="button"
+                            onClick={() => onChange(
+                                isSelected && resetValue !== undefined ? resetValue : preset
+                            )}
+                            className={`aspect-square flex-1 min-w-0 rounded-md border-2 transition-transform hover:scale-110 ${
+                                isSelected
+                                    ? 'border-[#f47721]'
+                                    : preset === '#ffffff'
+                                        ? 'border-zinc-400'
+                                        : 'border-transparent'
+                            }`}
+                            style={{ backgroundColor: preset }}
+                            title={preset}
+                        />
+                    );
+                })}
             </div>
         )}
     </div>

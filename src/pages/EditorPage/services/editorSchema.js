@@ -1,15 +1,19 @@
-import { getPaletteColors } from '../data/chartPalettes.js';
+import { getChartColor, getPaletteColors } from '../data/chartPalettes.js';
 import { paletteItems } from '../data/paletteItems.js';
 import { DEFAULT_PAGE_ID, normalizePages } from './pageState.js';
 import { getRequiredContainerHeight } from './gridLayout.js';
 
-export const buildDashboardSchema = (snapshot, t = (key) => key) => {
+export const buildDashboardSchema = (snapshot, t = (key) => key, options = {}) => {
     const {
         components = [],
         datasets = [],
         pages = [],
         title = 'Untitled dashboard'
     } = snapshot;
+    const theme = options?.theme
+        || (typeof document !== 'undefined' && document.documentElement?.dataset?.theme === 'light'
+            ? 'light'
+            : 'dark');
     const normalizedPages = normalizePages(pages);
 
     const defaultDatasetId = datasets[0]?.datasetId || null;
@@ -104,7 +108,9 @@ export const buildDashboardSchema = (snapshot, t = (key) => key) => {
                 aggregation: component.config?.aggregation || 'none',
                 sort: component.config?.sort || 'none',
                 sortBy: component.config?.sortBy || 'x',
-                color: component.config?.color || '#3b82f6',
+                color: getChartColor(component.type, component.config?.color)
+                    || meta?.defaultConfig?.color
+                    || '#3478c8',
                 colorMode: meta.supportsPaletteModes
                     ? component.config?.colorMode || 'solid'
                     : 'solid',
@@ -113,9 +119,9 @@ export const buildDashboardSchema = (snapshot, t = (key) => key) => {
                     component.config?.reversePalette
                 ),
                 axisLabelFontSize: component.config?.axisLabelFontSize || 11,
-                axisLabelColor: component.config?.axisLabelColor || '#94a3b8',
+                axisLabelColor: component.config?.axisLabelColor || (theme === 'light' ? '#766d66' : '#94a3b8'),
                 axisTitleFontSize: component.config?.axisTitleFontSize || 12,
-                axisTitleColor: component.config?.axisTitleColor || '#94a3b8',
+                axisTitleColor: component.config?.axisTitleColor || (theme === 'light' ? '#766d66' : '#94a3b8'),
             });
         }
         else if (component.type === 'metric') {
@@ -136,7 +142,7 @@ export const buildDashboardSchema = (snapshot, t = (key) => key) => {
                 minimum: Number(component.config?.minimum ?? 0),
                 maximum: Number(component.config?.maximum ?? 100),
                 showValue: component.config?.showValue !== false,
-                color: component.config?.color || '#10b981',
+                color: '#f47721',
             });
         }
         else if (component.type === 'text') {
@@ -149,7 +155,7 @@ export const buildDashboardSchema = (snapshot, t = (key) => key) => {
                 fontSize: component.config?.fontSize || 16,
                 fontWeight: component.config?.fontWeight || 'normal',
                 fontStyle: component.config?.fontStyle || 'normal',
-                color: component.config?.color || '#342f2b',
+                color: component.config?.color || '#d4d4d8',
                 textAlign: component.config?.textAlign || 'left',
             });
         }
@@ -204,6 +210,7 @@ export const buildDashboardSchema = (snapshot, t = (key) => key) => {
         version: 2,
         dashboard: {
             title: title || 'Untitled dashboard',
+            theme,
             grid: {
                 columns: 12,
             },
@@ -383,7 +390,7 @@ export const validateSchema = (snapshot, t = (key) => key) => {
             const fontSize = Number(component.config?.fontSize || 16);
             const fontWeight = component.config?.fontWeight || 'normal';
             const fontStyle = component.config?.fontStyle || 'normal';
-            const color = component.config?.color || '#342f2b';
+            const color = component.config?.color || '#d4d4d8';
             const textAlign = component.config?.textAlign || 'left';
 
             if (!component.config?.content?.trim() && !component.config?.contentKey) {
@@ -450,7 +457,7 @@ export const validateSchema = (snapshot, t = (key) => key) => {
     return errors;
 };
 
-export const compileDashboardSchema = (snapshot, t) => {
+export const compileDashboardSchema = (snapshot, t, options = {}) => {
     const errors = validateSchema(snapshot, t);
 
     if (errors.length > 0) {
@@ -458,7 +465,7 @@ export const compileDashboardSchema = (snapshot, t) => {
     }
 
     return {
-        schema: buildDashboardSchema(snapshot, t),
+        schema: buildDashboardSchema(snapshot, t, options),
         errors: [],
     };
 };

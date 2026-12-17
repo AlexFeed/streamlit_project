@@ -12,7 +12,7 @@ export const getAppearanceDefaults = (type, config = {}) => {
         showBackground: config.showBackground ?? ['card', 'soft'].includes(surface),
         contentAlignment: config.contentAlignment || (isMetric ? 'center' : 'left'),
         verticalAlignment: config.verticalAlignment || (
-            ['metric', 'progress', 'selectbox', 'data_control', 'page_link'].includes(type) ? 'center' : 'top'
+            ['metric', 'progress', 'data_control', 'page_link'].includes(type) ? 'center' : 'top'
         ),
         padding: Number(config.padding ?? (
             type === 'page_link' ? 0 : (isFilter || isMetric) ? 8 : 12
@@ -29,7 +29,7 @@ export const getAppearanceDefaults = (type, config = {}) => {
             compactTypes.has(type) ? 'auto' : 'fixed'
         ),
         elementFontSize: config.elementFontSize || 'auto',
-        elementTextColor: config.elementTextColor || (type === 'text' ? '#342f2b' : '#d4d4d8'),
+        elementTextColor: config.elementTextColor || '#d4d4d8',
         elementFontWeight: config.elementFontWeight || 'normal',
         elementFontStyle: config.elementFontStyle || 'normal',
     };

@@ -3,14 +3,16 @@ import { toast } from 'sonner';
 import {compileDashboardSchema} from '../services/editorSchema.js';
 import { generateProjectZip } from '../../../api/generateApi.js';
 import useTranslation from '../../../shared/translation/useTranslation.js';
+import useTheme from '../../../shared/theme/useTheme.js';
 
 export const useGenerateState = () => {
     const { t } = useTranslation();
+    const { theme } = useTheme();
     const [isGenerating, setIsGenerating] = useState(false);
 
     const handleGenerate = async (snapshot) => {
         try {
-            const { schema, errors } = compileDashboardSchema(snapshot, t);
+            const { schema, errors } = compileDashboardSchema(snapshot, t, { theme });
             if (errors.length > 0) {
                 errors.forEach((err) => toast.error(err));
                 return null;

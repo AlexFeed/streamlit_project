@@ -151,6 +151,7 @@ export default {
   "editor.download": "Скачать Streamlit",
   "editor.clearCanvas": "Очистить холст",
   "editor.clearConfirm": "Вы уверены, что хотите очистить холст? Все добавленные компоненты будут удалены.",
+  "editor.clearPageConfirm": "Вы уверены, что хотите очистить текущую страницу? Все компоненты на ней будут удалены.",
   "editor.goHome": "Перейти на главную",
   "editor.goHomeTitle": "На главную (Мои проекты)",
   "editor.components": "Компоненты",

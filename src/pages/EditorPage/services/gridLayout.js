@@ -266,9 +266,6 @@ export const getComponentGridHeight = (component) => {
                 / (GRID_ROW_HEIGHT + GRID_ROW_GAP)
             )
         );
-        // Text height always follows wrapped lines. Extra space is controlled
-        // by padding, while horizontal resizing remains available.
-        if (component.type === 'text') return automaticGridHeight;
         if (!component.layout?.manualHeight) return automaticGridHeight;
         const manualGridHeight = contentHeightToGridUnits(
             component.layout?.height,

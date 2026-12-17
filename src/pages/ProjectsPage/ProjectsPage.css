@@ -994,6 +994,16 @@
   background: linear-gradient(180deg, transparent 55%, rgb(18 17 16 / 32%));
 }
 
+[data-theme="light"] .sp-card-banner.has-preview {
+  background: #ffffff;
+  background-image: none;
+  box-shadow: none;
+}
+
+[data-theme="light"] .sp-card-banner.has-preview .sp-banner-gradient {
+  background: none;
+}
+
 .sp-banner-watermark {
   position: absolute;
   inset: 0;

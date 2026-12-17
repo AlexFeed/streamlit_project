@@ -288,7 +288,7 @@ export const paletteItems = {
             minimum: 0,
             maximum: 100,
             showValue: true,
-            color: '#10b981',
+            color: '#f47721',
         },
         defaultBindings: { valueField: '' },
         defaultWidth: 2,
